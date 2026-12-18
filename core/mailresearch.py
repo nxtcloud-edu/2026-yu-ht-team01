@@ -51,48 +51,70 @@ def gather(mail: dict[str, Any], google: Any, calendar: Any, now: dt.datetime | 
     sources: list[dict[str, str]] = []
     docs: list[str] = []
 
-    # 1) 드라이브 문서
-    try:
-        seen: set[str] = set()
-        for kw in kws[:3]:
-            for f in google.list_drive_files(query=kw, max_results=3).get("files", []):
-                if f["id"] in seen or f.get("mimeType") == "application/vnd.google-apps.folder":
-                    continue
-                seen.add(f["id"])
-                if len(seen) > 2:
-                    break
+    from concurrent.futures import ThreadPoolExecutor
+
+    # 1) 드라이브 문서 — 핵심어 검색과 문서 읽기를 동시에 한다 (결과 순서는 그대로)
+    def drive_part() -> tuple[list[dict[str, str]], list[str]]:
+        found, names = [], []
+        try:
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                listings = list(pool.map(lambda kw: google.list_drive_files(query=kw, max_results=3).get("files", []), kws[:3]))
+            seen: set[str] = set()
+            picked = []
+            for files in listings:
+                for f in files:
+                    if f["id"] in seen or f.get("mimeType") == "application/vnd.google-apps.folder":
+                        continue
+                    seen.add(f["id"])
+                    picked.append(f)
+            picked = picked[:2]
+
+            def read(f):
                 try:
-                    text = google.read_drive_doc(f["id"]).get("text", "")
+                    return google.read_drive_doc(f["id"]).get("text", "")
                 except Exception:  # noqa: BLE001
-                    text = ""
+                    return ""
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                texts = list(pool.map(read, picked))
+            for f, text in zip(picked, texts):
                 # 관련성 기준: 파일 이름에 핵심어가 있거나, 본문에 핵심어가 2개 이상 나올 때만 근거로 쓴다.
                 low_name, low_text = f["name"].lower(), text.lower()
                 name_hit = any(k.lower() in low_name for k in kws)
                 text_hits = sum(1 for k in kws if k.lower() in low_text)
                 if not (name_hit or text_hits >= 2):
                     continue
-                sources.append({"type": "drive", "title": f["name"], "snippet": _snippet(text, kws) if text else ""})
-                docs.append(f["name"])
-            if len(seen) > 2:
-                break
-    except Exception:  # noqa: BLE001  (권한·연결 문제여도 초안은 계속 만든다)
-        pass
+                found.append({"type": "drive", "title": f["name"], "snippet": _snippet(text, kws) if text else ""})
+                names.append(f["name"])
+        except Exception:  # noqa: BLE001  (권한·연결 문제여도 초안은 계속 만든다)
+            pass
+        return found, names
 
     # 2) 같은 사람과의 이전 메일
-    try:
-        addr = email.utils.parseaddr(mail.get("replyTo") or mail.get("sender", ""))[1]
-        if addr:
-            for m in google.search_mails(f"from:{addr}", max_results=4):
-                if m.get("threadId") == mail.get("threadId"):
-                    continue
-                hay = f"{m.get('subject', '')} {m.get('snippet', '')}".lower()
-                if kws and not any(k.lower() in hay for k in kws):
-                    continue
-                sources.append({"type": "mail", "title": m.get("subject", "(제목 없음)"), "snippet": (m.get("snippet") or "")[:150]})
-                if len([s for s in sources if s["type"] == "mail"]) >= 2:
-                    break
-    except Exception:  # noqa: BLE001
-        pass
+    def mail_part() -> list[dict[str, str]]:
+        found: list[dict[str, str]] = []
+        try:
+            addr = email.utils.parseaddr(mail.get("replyTo") or mail.get("sender", ""))[1]
+            if addr:
+                for m in google.search_mails(f"from:{addr}", max_results=4):
+                    if m.get("threadId") == mail.get("threadId"):
+                        continue
+                    hay = f"{m.get('subject', '')} {m.get('snippet', '')}".lower()
+                    if kws and not any(k.lower() in hay for k in kws):
+                        continue
+                    found.append({"type": "mail", "title": m.get("subject", "(제목 없음)"), "snippet": (m.get("snippet") or "")[:150]})
+                    if len(found) >= 2:
+                        break
+        except Exception:  # noqa: BLE001
+            pass
+        return found
+
+    # 드라이브와 이전 메일은 서로 상관없으니 동시에 찾는다
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        drive_job, mail_job = pool.submit(drive_part), pool.submit(mail_part)
+        drive_sources, docs = drive_job.result()
+        sources += drive_sources
+        sources += mail_job.result()
 
     # 3) 캘린더 충돌: 메일이 제안한 날짜·시간에 이미 일정이 있는지
     conflicts: list[str] = []

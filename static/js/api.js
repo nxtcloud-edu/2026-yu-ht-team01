@@ -138,6 +138,7 @@ const OfficeAPI = (() => {
     googleDisconnect: (email) =>
       request("/api/google/account/disconnect", { method: "POST", body: JSON.stringify({ email }) }),
 
+    mailResearch: (mailId) => request("/api/mail/research", { method: "POST", body: JSON.stringify({ mailId }) }),
     mailDraft: (mailId) => request("/api/mail/draft", { method: "POST", body: JSON.stringify({ mailId }) }),
     mailRule: (sender, action) => request("/api/mail/rules", { method: "POST", body: JSON.stringify({ sender, action }) }),
     mailList: (refresh = false) => request(`/api/mail/list${refresh ? "?refresh=1" : ""}`),

@@ -106,6 +106,7 @@
       .logo > span:last-child, .hero h1, .section-title { font-family: Galmuri, "Pretendard Variable", sans-serif; letter-spacing: -.01em; }
       .name-meaning { margin: 14px 0 0; padding: 12px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; font-size: 15px; color: var(--text-sub); line-height: 1.7; }
       .name-meaning b { color: var(--accent-deep); }
+      .new-badge { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #fff; font: 700 10px Galmuri, sans-serif; letter-spacing: 0; }
 
       .nav-links {
         display: flex;
@@ -893,7 +894,7 @@
     <section id="features">
       <div class="container">
         <span class="section-kicker">KEY FEATURES</span>
-        <h2 class="section-title">카에루가 신입을 지키는 6가지 방식</h2>
+        <h2 class="section-title">카에루가 신입을 지키는 9가지 방식</h2>
         <p class="section-desc">
           한국 기업 문화에 특화된 룰 엔진과 AI 문맥 분석을 결합하고, 실제 메일·드라이브·캘린더와 연결해 하루 업무를 챙깁니다.
         </p>
@@ -903,7 +904,7 @@
             <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></div>
             <h3>말로 시키는 AI 비서</h3>
             <p>
-              “내일 오후 3시 회의 잡아줘”, “받은 메일에 답장 초안 써줘”처럼 말하면 알맞은 기능을 골라 바로 처리합니다. 화면을 찾아다닐 필요가 없습니다.
+              “내일 오후 3시 회의 잡아줘”, “주간 보고 써줘”처럼 말하면 알맞은 기능을 골라 바로 처리합니다. 지난 대화는 저장돼 언제든 다시 열어 이어 갈 수 있습니다.
             </p>
           </div>
           <div class="feature-card">
@@ -924,21 +925,42 @@
             <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
             <h3>메일을 읽고 쓰는 답장 초안</h3>
             <p>
-              받은 메일과 내 드라이브 문서, 이전 메일, 일정을 찾아보고 근거 있는 초안을 씁니다. 광고·자동 메일은 알아서 걸러 냅니다.
+              받은 메일과 내 드라이브 문서, 이전 메일, 일정을 찾아보고 근거 있는 초안을 씁니다. 보낸 사람이 팀장인지 거래처인지에 맞춰 말투를 고르고, 광고·자동 메일은 알아서 걸러 냅니다.
             </p>
           </div>
           <div class="feature-card">
             <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div>
             <h3>새 메일 쓰기 코치</h3>
             <p>
-              받는 사람·참조·숨은참조 배치, 상급자 순서, 제목 말머리, 첨부 누락, 서명까지 보내기 전에 점검하고 고쳐 줍니다.
+              내 메일을 분석해 자주 보내는 사람(팀장·사수·거래처)을 알아서 등록하고, “김”만 쳐도 추천합니다. 참조 배치·상급자 순서·말머리·첨부 누락까지 보내기 전에 점검합니다.
             </p>
           </div>
           <div class="feature-card">
             <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3"/></svg></div>
             <h3>하루 관리: 브리핑·일정·회의</h3>
             <p>
-              매일 아침 8시 30분 브리핑, Google 캘린더와 함께 보는 일정, 녹음하며 받아쓰고 요약하는 회의 정리까지 챙깁니다.
+              매일 아침 8시 30분 브리핑(급한 연락·오늘 일정·관심 뉴스), Google 캘린더와 함께 보는 일정, 녹음하며 받아쓰고 요약하는 회의 정리까지 챙깁니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 13l1.5 1.5L12 12M14 8h3M14 13h3M8 18h9"/></svg></div>
+            <h3>할 일 &amp; 주간 보고 <span class="new-badge">NEW</span></h3>
+            <p>
+              회의에서 나온 ‘해야 할 일’과 말로 맡긴 일을 마감과 함께 모으고, 금요일엔 “주간 보고 써줘” 한마디로 금주 실적·차주 계획 초안을 씁니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>
+            <h3>링크 자료함 &amp; 관심 뉴스 <span class="new-badge">NEW</span></h3>
+            <p>
+              링크를 던지면 읽고 요약·카테고리·태그를 붙여 정리합니다. 모아 둔 자료로 관심사를 골라 아침마다 관련 뉴스를 한 줄 흐름으로 보여 줍니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8l3 2-3 2z"/></svg></div>
+            <h3>시연 모드 &amp; 내 컴퓨터 저장 <span class="new-badge">NEW</span></h3>
+            <p>
+              메일·일정·대화는 내 컴퓨터에만 저장합니다. 발표할 땐 버튼 하나로 내 데이터를 가리고 체험 데이터로 보여 주고, 다시 누르면 그대로 돌아옵니다.
             </p>
           </div>
         </div>

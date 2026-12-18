@@ -67,6 +67,7 @@ class OfficeLangRuntime:
         self.google = google or GoogleService(self.homes)
         self._mail_lock = threading.Lock()
         self._mail_cache: tuple[str, float, dict] | None = None
+        self._research_cache: dict[str, tuple[float, dict]] = {}
         self.transcriber = Transcriber(self.root, self.homes)
         self.demo = self._load_demo_flag()
         self.google.demo = self.slack.demo = self.demo
@@ -176,7 +177,17 @@ class OfficeLangRuntime:
             pass
 
     def google_research(self, mail: dict) -> dict:
-        return research_mail(mail, self.google, self.calendar)
+        """답장 근거 자료 찾기. 같은 메일은 10분 동안 다시 찾지 않는다 (자료 먼저 보여 주고 초안은 이어서 쓰기 위해)."""
+        key = mail.get("id") or mail.get("threadId") or ""
+        hit = self._research_cache.get(key)
+        if hit and time.monotonic() - hit[0] < 600:
+            return hit[1]
+        facts = research_mail(mail, self.google, self.calendar)
+        if key:
+            self._research_cache[key] = (time.monotonic(), facts)
+            if len(self._research_cache) > 50:
+                self._research_cache.pop(next(iter(self._research_cache)))
+        return facts
 
     def mails(self, refresh: bool = False) -> dict:
         """받은 메일 + 광고·자동 발송 분류. (kind: normal / ad / auto)
@@ -650,6 +661,18 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                         self._send_json({"rules": runtime.mail_rules.set(str(body.get("sender", "")), str(body.get("action", "")))})
                     except ValueError as err:
                         self._send_json({"error": str(err)}, HTTPStatus.BAD_REQUEST)
+                    return
+
+                if path == "/api/mail/research":
+                    body = self._read_json_body()
+                    if body is None:
+                        return
+                    mail = next((m for m in runtime.mails()["mails"] if m["id"] == str(body.get("mailId", ""))), None)
+                    if mail is None:
+                        self._send_json({"error": "메일을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요."}, HTTPStatus.NOT_FOUND)
+                        return
+                    facts = runtime.google_research(mail) if mail["kind"] == "normal" else {"sources": [], "conflicts": []}
+                    self._send_json({"sources": facts.get("sources", []), "conflicts": facts.get("conflicts", [])})
                     return
 
                 if path == "/api/mail/draft":

@@ -539,9 +539,34 @@
     } catch (_) {
       setTile("glanceEvent", "-", "", "");
     }
+    try {
+      const { counts } = await OfficeAPI.todos();
+      const due = counts.overdue + counts.today;
+      setTile("glanceTodo", `${counts.open}건`,
+        counts.overdue ? `마감 지난 일 ${counts.overdue}건` : counts.today ? `오늘까지 ${counts.today}건` : counts.open ? "오늘 마감 없음" : "남은 할 일 없음",
+        due ? "alert" : "");
+      if (counts.open) chips.push("남은 할 일 보여줘");
+    } catch (_) {
+      setTile("glanceTodo", "-", "", "");
+    }
     chips.push("회의 녹음 켜줘", "이 메시지 무슨 뜻이야: 아 네, 확인했습니다.");
     setChips([...new Set(chips)]);
   }
+
+  /* 전체 기능·지난 대화 창: 바깥(어두운 배경)을 누르면 닫는다. 창 안에서 끌다가 밖에서 놓은 경우는 닫지 않는다. */
+  function closeOnBackdrop(dialog) {
+    let downOutside = false;
+    const outside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    dialog.addEventListener("pointerdown", (e) => { downOutside = e.target === dialog && outside(e); });
+    dialog.addEventListener("click", (e) => {
+      if (downOutside && e.target === dialog && outside(e)) dialog.close();
+      downOutside = false;
+    });
+  }
+  document.querySelectorAll("dialog.toolbox").forEach(closeOnBackdrop);
 
   async function initFeatures() {
     const grid = $("aiFeatureGrid");

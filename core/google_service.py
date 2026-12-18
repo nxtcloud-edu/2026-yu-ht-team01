@@ -673,10 +673,20 @@ class GoogleService:
         token, active_email = self._access_token()
         headers = {"Authorization": f"Bearer {token}"}
         listing = self.http_json(f"{GMAIL_BASE}/threads?maxResults={int(max_results)}", headers=headers)
+        from concurrent.futures import ThreadPoolExecutor
+
+        def fetch(item: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+            # 한 스레드가 실패해도 나머지 메일은 보여 준다
+            try:
+                return item["id"], self.http_json(f"{GMAIL_BASE}/threads/{item['id']}?format=full", headers=headers)
+            except GoogleError:
+                return item["id"], {}
+
+        # 스레드 12개를 4개씩 동시에 읽는다 (차례로 읽으면 7초 가까이 걸림). 순서는 목록 순서 그대로.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            threads = list(pool.map(fetch, listing.get("threads") or []))
         mails = []
-        for item in listing.get("threads") or []:
-            tid = item["id"]
-            thread = self.http_json(f"{GMAIL_BASE}/threads/{tid}?format=full", headers=headers)
+        for tid, thread in threads:
             messages = thread.get("messages") or []
             if not messages:
                 continue
@@ -741,10 +751,20 @@ class GoogleService:
         headers = {"Authorization": f"Bearer {token}"}
         params = urllib.parse.urlencode({"q": q, "maxResults": int(max_results)})
         found = []
-        for item in (self.http_json(f"{GMAIL_BASE}/threads?{params}", headers=headers).get("threads") or [])[:max_results]:
-            thread = self.http_json(
-                f"{GMAIL_BASE}/threads/{item['id']}?format=metadata&metadataHeaders=Subject&metadataHeaders=From", headers=headers
-            )
+        from concurrent.futures import ThreadPoolExecutor
+
+        items = (self.http_json(f"{GMAIL_BASE}/threads?{params}", headers=headers).get("threads") or [])[:max_results]
+
+        def meta(item):
+            try:
+                return item, self.http_json(
+                    f"{GMAIL_BASE}/threads/{item['id']}?format=metadata&metadataHeaders=Subject&metadataHeaders=From", headers=headers)
+            except GoogleError:
+                return item, {}
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            fetched = list(pool.map(meta, items))
+        for item, thread in fetched:
             msgs = thread.get("messages") or []
             if not msgs:
                 continue

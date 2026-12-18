@@ -955,8 +955,17 @@
     } else if (cached) {
       showDrafts(cached);
     } else if (!(mail.sentReplies && mail.sentReplies.length)) {
-      draftNote.textContent = "메일을 읽고 관련 자료를 찾아보는 중이에요...";
-      OfficeAPI.mailDraft(mail.id)
+      draftNote.textContent = "메일을 읽고 드라이브·이전 메일·캘린더에서 관련 자료를 찾는 중이에요...";
+      // 1) 자료를 먼저 보여 주고  2) 초안은 이어서 채운다 (초안은 AI가 쓰느라 20초 안팎 걸림)
+      OfficeAPI.mailResearch(mail.id)
+        .then((facts) => {
+          if (hubState.activeMailId !== mail.id || hubState.draftCache[mail.id]) return;
+          showRefs(facts);
+          const n = (facts.sources || []).length;
+          draftNote.textContent = `${n ? `관련 자료 ${n}건을 찾았어요. ` : ""}${(facts.conflicts || []).length ? "일정이 겹치는 부분도 있어요. " : ""}이제 답장 초안 3가지를 쓰는 중이에요...`;
+        })
+        .catch(() => { draftNote.textContent = "답장 초안을 쓰는 중이에요..."; })
+        .then(() => OfficeAPI.mailDraft(mail.id)) // 찾은 자료는 서버가 기억해 두었다가 초안에 그대로 쓴다
         .then((res) => {
           hubState.draftCache[mail.id] = res;
           if (hubState.activeMailId === mail.id && !res.skipped && res.replies && res.replies.length) showDrafts(res);
