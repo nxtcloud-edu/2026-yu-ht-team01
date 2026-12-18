@@ -1,0 +1,20 @@
+.env
+.homes/
+workspace/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+electron/node_modules/
+
+
+# Google OAuth 클라이언트 (배포자 전용)
+google_client.json
+slack_client.json
+
+# 음성 인식(Whisper) 가상환경
+.venv-stt/
+
+# 개인 개발 도구 설정
+.claude/settings.local.json

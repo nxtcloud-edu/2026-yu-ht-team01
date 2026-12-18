@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오피스랭 (OfficeLang) — 인턴·신입을 위한 AI 회사어 속뜻 해독 &amp; 지뢰 탐지 코치</title>
+    <style>
+      :root {
+        --bg: #faf8f5;
+        --surface: #ffffff;
+        --surface-soft: #f3efe9;
+        --text: #1f2430;
+        --text-sub: #4a5160;
+        --text-muted: #7a8090;
+        --border: #ebe5dc;
+        --accent: #4f5bd5;
+        --accent-deep: #3f4abb;
+        --accent-soft: #eef0ff;
+        --danger: #e11d48;
+        --danger-soft: #fff1f2;
+        --danger-border: #fecdd3;
+        --warn: #d97706;
+        --warn-soft: #fffbeb;
+        --safe: #059669;
+        --safe-soft: #ecfdf5;
+        --safe-border: #a7f3d0;
+        --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.08);
+        --shadow-lg: 0 24px 60px rgba(37, 99, 235, 0.14);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
+          "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* 상단 네비게이션 */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .desktop-mac .nav {
+        -webkit-app-region: drag;
+      }
+
+      .desktop-mac .nav a,
+      .desktop-mac .nav button {
+        -webkit-app-region: no-drag;
+      }
+
+      .desktop-mac .nav-inner {
+        padding-left: 88px;
+      }
+
+      .nav-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 13px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 900;
+        font-size: 17px;
+        letter-spacing: -0.02em;
+      }
+
+      .logo-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), #6366f1);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 900;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-sub);
+      }
+
+      .nav-links a:hover {
+        color: var(--accent);
+      }
+
+      .cta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff !important;
+        font-size: 13.5px;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .cta-pill:hover {
+        transform: translateY(-1px);
+        background: var(--accent-deep);
+      }
+
+      /* 공통 컨테이너 */
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      section {
+        padding: 72px 0;
+      }
+
+      .section-kicker {
+        display: inline-block;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid #bfdbfe;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: clamp(26px, 3.6vw, 38px);
+        font-weight: 900;
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+      }
+
+      .section-desc {
+        margin: 0;
+        font-size: 16px;
+        color: var(--text-sub);
+        max-width: 640px;
+      }
+
+      /* Hero + 크라우드 펀딩 카드 */
+      .hero {
+        padding: 54px 0 68px;
+        background: radial-gradient(circle at 80% 10%, rgba(37, 99, 235, 0.12), transparent 45%),
+          radial-gradient(circle at 12% 75%, rgba(225, 29, 72, 0.08), transparent 40%), var(--bg);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 36px;
+        align-items: center;
+      }
+
+      .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .hero-badge {
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text-sub);
+      }
+
+      .hero-badge.hot {
+        background: var(--danger-soft);
+        border-color: var(--danger-border);
+        color: var(--danger);
+      }
+
+      .hero h1 {
+        margin: 0 0 18px;
+        font-size: clamp(32px, 4.6vw, 48px);
+        font-weight: 900;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+      }
+
+      .hero h1 .hl {
+        color: var(--accent);
+      }
+
+      .hero-lead {
+        margin: 0 0 28px;
+        font-size: 17px;
+        color: var(--text-sub);
+        max-width: 540px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 15px 26px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--accent), #4f46e5);
+        color: #fff;
+        font-size: 15.5px;
+        font-weight: 800;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.15s ease, filter 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.04);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 15px 22px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 700;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--danger);
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      /* 펀딩 상태 패널 (오른쪽 카드) */
+      .funding-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 26px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .funding-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .funding-status {
+        font-size: 12px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--safe-soft);
+        color: var(--safe);
+        border: 1px solid var(--safe-border);
+      }
+
+      .funding-day {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .funding-metric {
+        margin-bottom: 14px;
+      }
+
+      .funding-metric .big {
+        font-size: 36px;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        color: var(--accent);
+      }
+
+      .funding-metric .unit {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-sub);
+        margin-left: 6px;
+      }
+
+      .progress-track {
+        height: 9px;
+        border-radius: 999px;
+        background: var(--surface-soft);
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+
+      .progress-fill {
+        width: 96%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), var(--safe));
+      }
+
+      .mini-demo-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 18px;
+      }
+
+      .mini-demo-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+
+      .mini-demo-before {
+        font-size: 13.5px;
+        line-height: 1.75;
+        margin-bottom: 10px;
+      }
+
+      .mark-red {
+        background: #ffe4e6;
+        color: var(--danger);
+        border-bottom: 2px solid var(--danger);
+        padding: 1px 4px;
+        border-radius: 4px;
+        font-weight: 700;
+      }
+
+      .mini-demo-after {
+        padding: 11px 12px;
+        border-radius: 12px;
+        background: var(--safe-soft);
+        border: 1px solid var(--safe-border);
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .funding-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        text-align: center;
+      }
+
+      .stat-cell {
+        padding: 10px 8px;
+        border-radius: 12px;
+        background: var(--bg);
+      }
+
+      .stat-cell strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 900;
+      }
+
+      .stat-cell span {
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      /* 공감 스토리 (슬랙 말풍선 3종) */
+      .pain-section {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pain-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 32px;
+      }
+
+      .chat-card {
+        padding: 22px;
+        border-radius: 18px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .chat-sender {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+        font-size: 17px;
+      }
+
+      .chat-bubble {
+        padding: 14px 15px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .chat-panic {
+        font-size: 13.5px;
+        color: var(--text-sub);
+        margin: 0;
+      }
+
+      /* 인터랙티브 Before & After 쇼케이스 */
+      .compare-wrap {
+        margin-top: 32px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 26px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .compare-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .compare-tab {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-sub);
+        padding: 8px 15px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .compare-tab.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .compare-col {
+        padding: 20px;
+        border-radius: 16px;
+        border: 1.5px solid var(--border);
+      }
+
+      .compare-col.before {
+        background: var(--danger-soft);
+        border-color: var(--danger-border);
+      }
+
+      .compare-col.after {
+        background: var(--safe-soft);
+        border-color: var(--safe-border);
+      }
+
+      .col-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .score-tag {
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .score-tag.bad {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .score-tag.good {
+        background: var(--safe);
+        color: #fff;
+      }
+
+      .col-body {
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--surface);
+        font-size: 14.5px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        margin-bottom: 12px;
+      }
+
+      .col-note {
+        font-size: 13px;
+        color: var(--text-sub);
+        margin: 0;
+      }
+
+      /* 3대 핵심 기능 */
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 32px;
+      }
+
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 26px 22px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .feature-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--accent-soft);
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        margin-bottom: 16px;
+        color: var(--accent);
+      }
+
+      .feature-card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--text-sub);
+      }
+
+      /* 펀딩 리워드 스타일 활용 패키지 */
+      .reward-section {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .reward-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 32px;
+      }
+
+      .reward-card {
+        padding: 24px;
+        border-radius: 20px;
+        border: 1.5px solid var(--border);
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .reward-card.featured {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .reward-price {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .reward-card h3 {
+        margin: 4px 0 8px;
+        font-size: 18px;
+        font-weight: 900;
+      }
+
+      .reward-list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13.5px;
+        color: var(--text-sub);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      /* 하단 체험 CTA 배너 */
+      .final-cta {
+        text-align: center;
+        padding: 52px 28px;
+        border-radius: 28px;
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        color: #ffffff;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .final-cta h2 {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 3.5vw, 36px);
+        font-weight: 900;
+      }
+
+      .final-cta p {
+        margin: 0 auto 26px;
+        max-width: 560px;
+        color: #cbd5e1;
+        font-size: 15.5px;
+      }
+
+      .code-pill {
+        display: inline-block;
+        margin-top: 16px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        color: #e2e8f0;
+      }
+
+      footer {
+        padding: 28px 24px 44px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 920px) {
+        .hero-grid,
+        .pain-grid,
+        .compare-grid,
+        .feature-grid,
+        .reward-grid {
+          grid-template-columns: 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+    </style>
+    <link rel="icon" type="image/webp" href="/static/pet/idle.webp" />
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="nav-inner">
+        <a href="#top" class="logo">
+          <span class="logo-mark">OL</span>
+          <span>오피스랭 OfficeLang</span>
+        </a>
+        <div class="nav-links">
+          <a href="#pain">왜 만들었나요?</a>
+          <a href="#before-after">Before &amp; After</a>
+          <a href="#features">핵심 기능</a>
+          <a href="#packages">활용 패키지</a>
+        </div>
+        <a data-app-link="/" href="/" class="cta-pill">30초 체험하기</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badges">
+            <span class="hero-badge hot">Kiro 해커톤 · 첫 직장 트랙</span>
+            <span class="hero-badge">말로 시키는 AI 업무 비서</span>
+            <span class="hero-badge">Gmail · 드라이브 · Slack 연결</span>
+          </div>
+          <h1>
+            신입의 하루를 챙기는<br />
+            <span class="hl">AI 업무 비서</span>, 오피스랭
+          </h1>
+          <p class="hero-lead">
+            팀장님의 <em>"오늘 중으로 한번 봐주세요~"</em>는 진짜 급한 걸까?<br />
+            내가 쓴 <em>"넵 수고하세요!"</em>는 보내도 괜찮을까?<br />
+            속뜻 해독, 답장 초안, 일정, 회의 정리까지 말 한마디로 맡기세요.
+          </p>
+          <div class="hero-actions">
+            <a data-app-link="/" href="/" class="btn-primary">AI 비서 바로 써 보기 →
+            </a>
+            <a data-app-link="/?demo=rookie-minefield" href="/?demo=rookie-minefield" class="btn-secondary">신입 지뢰 답장 테스트하기
+            </a>
+          </div>
+        </div>
+
+        <!-- 크라우드 펀딩 스타일 라이브 카드 -->
+        <aside class="funding-card" aria-label="프로젝트 핵심 지표 및 실시간 예시">
+          <div class="funding-top">
+            <span class="funding-status">체험존 무료 공개 중</span>
+            <span class="funding-day">신입 생존 프로젝트</span>
+          </div>
+          <div class="funding-metric">
+            <span class="big">8점 → 99점</span>
+            <span class="unit">사회생활 안전 점수 개선</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+
+          <div class="mini-demo-box">
+            <div class="mini-demo-label">
+              <span style="color: var(--danger);">지뢰 4건 탐지</span>
+              <span style="color: var(--safe);">원클릭 자동 교정</span>
+            </div>
+            <div class="mini-demo-before">
+              <span class="mark-red">넵</span> 팀장님! 제가 <span class="mark-red">오늘 좀 바빠서</span>
+              <span class="mark-red">내일 드릴게요~</span> <span class="mark-red">수고하세요!</span>
+            </div>
+            <div class="mini-demo-after">
+              <strong>교정 결과:</strong> 안녕하세요 팀장님, 확인했습니다. 현재 진행 중인 기존 업무 마감으로 인해
+              <strong>내일 오전 10시까지</strong> 회신드려도 괜찮을까요? 감사합니다.
+            </div>
+          </div>
+
+          <div class="funding-stats-row">
+            <div class="stat-cell">
+              <strong>25종+</strong>
+              <span>한국 직장 지뢰 규칙</span>
+            </div>
+            <div class="stat-cell">
+              <strong>3가지 톤</strong>
+              <span>즉시 복사 답장</span>
+            </div>
+            <div class="stat-cell">
+              <strong>로그인 한 번</strong>
+              <span>Gmail·드라이브·Slack</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 공감 스토리 -->
+    <section id="pain" class="pain-section">
+      <div class="container">
+        <span class="section-kicker">PROBLEM STORY</span>
+        <h2 class="section-title">첫 직장 인턴·신입이 매일 겪는 3가지 공포</h2>
+        <p class="section-desc">
+          업무보다 더 진이 빠지는 건 '회사어 눈치게임'입니다. 말 한마디 때문에 하루 종일 신경 쓰인 적, 누구나 한 번쯤 있습니다.
+        </p>
+
+        <div class="pain-grid">
+          <article class="chat-card">
+            <div class="chat-sender">
+              <span class="avatar"></span>
+              <span>팀장님 · 슬랙 DM</span>
+            </div>
+            <div class="chat-bubble">"아 네, 확인했습니다."</div>
+            <p class="chat-panic">
+              마침표 하나에 심장이 철렁합니다. 내가 뭘 잘못 보낸 건지, 그냥 넘어간 건지 몰라 20분째 화면만 쳐다봅니다.
+            </p>
+          </article>
+
+          <article class="chat-card">
+            <div class="chat-sender">
+              <span class="avatar"></span>
+              <span>사수 · 오후 2시 14분</span>
+            </div>
+            <div class="chat-bubble">"혹시 오늘 중으로 자료 한번 봐주실 수 있을까요?^^ 급한 건 아니에요~"</div>
+            <p class="chat-panic">
+              '급한 건 아니에요'를 믿고 내일 보냈다가 큰일 날 뻔합니다. 겉은 친절하지만 실제 긴급도는 86점입니다.
+            </p>
+          </article>
+
+          <article class="chat-card">
+            <div class="chat-sender">
+              <span class="avatar"></span>
+              <span>내가 보낸 이메일 · 전송 완료</span>
+            </div>
+            <div class="chat-bubble">"넵! 오늘 바빠서 내일 드릴게요 수고하세요~"</div>
+            <p class="chat-panic">
+              보내기 누른 직후 동기에게 "윗사람한테 수고하세요 쓰면 안 돼!"라는 말을 듣고 등골이 서늘해집니다.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEFORE & AFTER INTERACTIVE -->
+    <section id="before-after">
+      <div class="container">
+        <span class="section-kicker">BEFORE &amp; AFTER</span>
+        <h2 class="section-title">단순 챗봇이 아닙니다. 원문 위에서 지뢰를 바로 해체합니다</h2>
+        <p class="section-desc">
+          상황별 예시를 눌러 오피스랭이 실제로 어떻게 문장을 진단하고 바꾸는지 미리 확인해 보세요.
+        </p>
+
+        <div class="compare-wrap">
+          <div class="compare-tabs" role="tablist">
+            <button type="button" class="compare-tab active" data-case="delay"> 일정 지연 답장</button>
+            <button type="button" class="compare-tab" data-case="dontknow"> 모르는 업무 질문</button>
+            <button type="button" class="compare-tab" data-case="notmine"> 내 담당 아닐 때</button>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-col before">
+              <div class="col-head">
+                <span>BEFORE · 신입 초안 (전송 위험)</span>
+                <span id="beforeScore" class="score-tag bad">8점 위험</span>
+              </div>
+              <div id="beforeText" class="col-body"></div>
+              <p id="beforeNote" class="col-note"></p>
+            </div>
+            <div class="compare-col after">
+              <div class="col-head">
+                <span>AFTER · 오피스랭 프로 변환</span>
+                <span id="afterScore" class="score-tag good">99점 안전</span>
+              </div>
+              <div id="afterText" class="col-body"></div>
+              <p id="afterNote" class="col-note"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 핵심 기능 3가지 -->
+    <section id="features">
+      <div class="container">
+        <span class="section-kicker">KEY FEATURES</span>
+        <h2 class="section-title">오피스랭이 신입을 지키는 6가지 방식</h2>
+        <p class="section-desc">
+          한국 기업 문화에 특화된 룰 엔진과 AI 문맥 분석을 결합하고, 실제 메일·드라이브·캘린더와 연결해 하루 업무를 챙깁니다.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></div>
+            <h3>말로 시키는 AI 비서</h3>
+            <p>
+              “내일 오후 3시 회의 잡아줘”, “받은 메일에 답장 초안 써줘”처럼 말하면 알맞은 기능을 골라 바로 처리합니다. 화면을 찾아다닐 필요가 없습니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/><path d="M9 11h4"/></svg></div>
+            <h3>회사어 속뜻 해독 &amp; 긴급도</h3>
+            <p>
+              표면적인 친절함 뒤에 숨은 실제 긴급도를 게이지로 보여 주고, 지금 해야 할 일과 마감 시점, 톤별 답장 3종을 정리합니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>답장 지뢰 탐지 &amp; 교정</h3>
+            <p>
+              수고하세요·넵·일방 지연 통보 등 25종 이상의 직장 지뢰를 원문 위에 바로 표시하고, Diff로 교정본과 비교합니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+            <h3>메일을 읽고 쓰는 답장 초안</h3>
+            <p>
+              받은 메일과 내 드라이브 문서, 이전 메일, 일정을 찾아보고 근거 있는 초안을 씁니다. 광고·자동 메일은 알아서 걸러 냅니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div>
+            <h3>새 메일 쓰기 코치</h3>
+            <p>
+              받는 사람·참조·숨은참조 배치, 상급자 순서, 제목 말머리, 첨부 누락, 서명까지 보내기 전에 점검하고 고쳐 줍니다.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3"/></svg></div>
+            <h3>하루 관리: 브리핑·일정·회의</h3>
+            <p>
+              매일 아침 8시 30분 브리핑, Google 캘린더와 함께 보는 일정, 녹음하며 받아쓰고 요약하는 회의 정리까지 챙깁니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 펀딩 리워드형 구성 -->
+    <section id="packages" class="reward-section">
+      <div class="container">
+        <span class="section-kicker">USE CASES</span>
+        <h2 class="section-title">누가 쓰면 가장 좋을까요?</h2>
+        <p class="section-desc">현장실습 대학생부터 첫 입사 신입사원, 그리고 팀 온보딩까지 무료 오픈 소스로 바로 쓸 수 있습니다.</p>
+
+        <div class="reward-grid">
+          <div class="reward-card">
+            <div>
+              <div class="reward-price">STARTER · 현장실습·인턴</div>
+              <h3>인턴 첫 달 생존 키트</h3>
+              <ul class="reward-list">
+                <li>사수·팀장 슬랙 속뜻 5초 해독</li>
+                <li>전송 전 1초 지뢰 체크 습관화</li>
+                <li>내 실수 노트 TOP 3 자동 기록</li>
+              </ul>
+            </div>
+            <a data-app-link="/?demo=boss-ok" href="/?demo=boss-ok" class="btn-secondary" style="justify-content: center;">
+              팀장님 메시지 해독해보기
+            </a>
+          </div>
+
+          <div class="reward-card featured">
+            <div>
+              <div class="reward-price">MOST POPULAR · 체험존 추천</div>
+              <h3>신입사원 프로 답장 패키지</h3>
+              <ul class="reward-list">
+                <li>원문 인라인 빨간 줄 지뢰 탐지</li>
+                <li>Diff 비교 &amp; 안전 점수 실시간 상승</li>
+                <li>슬랙 ↔ 공식 이메일 원클릭 변환</li>
+              </ul>
+            </div>
+            <a data-app-link="/?demo=rookie-minefield" href="/?demo=rookie-minefield" class="btn-primary" style="justify-content: center;">
+              지뢰 답장 30초 체험하기 →
+            </a>
+          </div>
+
+          <div class="reward-card">
+            <div>
+              <div class="reward-price">TEAM · 외주·거래처 협업</div>
+              <h3>거래처·클라이언트 방어 키트</h3>
+              <ul class="reward-list">
+                <li>모호한 수정 요청 핵심 의도 추출</li>
+                <li>기분 상하지 않는 일정 조율·거절 문구</li>
+                <li>API 키 없이도 오프라인 무장애 동작</li>
+              </ul>
+            </div>
+            <a data-app-link="/?demo=client-direction" href="/?demo=client-direction" class="btn-secondary" style="justify-content: center;">
+              거래처 메일 해독해보기
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 최종 CTA -->
+    <section>
+      <div class="container">
+        <div class="final-cta">
+          <h2>지금 30초만 직접 써 보세요</h2>
+          <p>
+            회원가입도, 설치도 필요 없습니다. 상사에게 보내기 무서웠던 그 답장 초안을 지금 바로 넣어 보세요.
+          </p>
+          <a data-app-link="/" href="/" class="btn-primary">
+             오피스랭 앱 바로 열기 →
+          </a>
+          <div>
+            <span class="code-pill">로컬 실행: python3 server.py &nbsp;→&nbsp; http://127.0.0.1:8787</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      오피스랭 (OfficeLang) · NXT CLOUD Kiro 해커톤 「첫 직장」 트랙 출품작
+    </footer>
+
+    <script>
+      (() => {
+        if (window.officeDesktop && window.officeDesktop.isMac) {
+          document.documentElement.classList.add("desktop-mac");
+        }
+        // file://로 단독 열었을 때도 로컬 서버(8787)로 연결되도록 링크 보정
+        if (window.location.protocol === "file:") {
+          document.querySelectorAll("[data-app-link]").forEach((el) => {
+            const target = el.getAttribute("data-app-link") || "/";
+            el.setAttribute("href", `http://127.0.0.1:8787${target}`);
+          });
+        }
+
+        const CASES = {
+          delay: {
+            beforeScore: "8점 위험",
+            afterScore: "99점 안전",
+            beforeText:
+              "넵 팀장님 확인했습니다! 제가 오늘 좀 바빠서 내일 드릴게요~ 잘 모르겠는 부분은 알아서 해보겠습니다 수고하세요!",
+            beforeNote:
+              "탐지된 지뢰: 윗사람 금지어('수고하세요'), 비격식('넵'), 개인 사정 핑계('바빠서'), 일방 지연 통보('내일 드릴게요~'), 독단 진행('알아서 해보겠습니다')",
+            afterText:
+              "안녕하세요 팀장님, 요청 주신 자료 잘 확인했습니다.\n현재 진행 중인 기존 업무 마감 작업으로 인해 내일 오전 10시까지 검토 후 회신드려도 괜찮을까요?\n진행 중 확인이 필요한 부분은 임의로 판단하지 않고 중간에 짧게 여쭙겠습니다.\n감사합니다.",
+            afterNote:
+              "모든 지뢰를 제거하고 구체적 대안 시각(내일 오전 10시)과 정중한 끝인사를 더해 신뢰감을 높였습니다.",
+          },
+          dontknow: {
+            beforeScore: "46점 주의",
+            afterScore: "95점 안전",
+            beforeText:
+              "죄송한데 이 부분 잘 모르겠어요ㅠㅠ 대충 해볼게요! 혹시 보셨나요??",
+            beforeNote:
+              "탐지된 지뢰: 구어체 사과('죄송한데'), 대안 없는 모름('잘 모르겠어요'), 이모티콘('ㅠㅠ'), 막연한 진행('대충'), 추궁형 질문('혹시 보셨나요??')",
+            afterText:
+              "안녕하세요 선임님, 안내 주신 작업 중 2번 항목 기준을 확인하고 싶습니다.\n우선 제가 파악한 A안으로 초안을 잡아 두었는데, 바쁘시겠지만 혹시 방향이 맞을지 짧게 확인 부탁드려도 될까요?\n감사합니다.",
+            afterNote:
+              "무조건 모른다고 하지 않고 '내가 먼저 파악한 A안'을 제시해 주도적인 인턴 인상을 전달합니다.",
+          },
+          notmine: {
+            beforeScore: "36점 위험",
+            afterScore: "97점 안전",
+            beforeText:
+              "그건 제 담당이 아닌데요. 미리 말씀이 없으셔서 어쩔 수 없을 것 같습니다. 그럼 이만.",
+            beforeNote:
+              "탐지된 지뢰: 방어적 책임 회피('제 담당이 아닌데요'), 상대 탓('미리 말씀이 없으셔서'), 대안 없는 거절('어쩔 수 없을 것 같습니다'), 성의 없는 끝인사('그럼 이만')",
+            afterText:
+              "안녕하세요 담당자님, 문의 주신 내용 확인했습니다.\n해당 건은 운영팀 담당 업무로 확인되어, 담당자분께 바로 전달드린 뒤 진행 상황을 공유드리겠습니다.\n추가로 필요하신 부분이 있으면 편하게 말씀해 주세요.\n감사합니다.",
+            afterNote:
+              "거절과 책임 전가 표현을 빼고 '담당자 연결 + 진행 공유'라는 해결책 중심으로 바꿨습니다.",
+          },
+        };
+
+        const els = {
+          beforeScore: document.getElementById("beforeScore"),
+          afterScore: document.getElementById("afterScore"),
+          beforeText: document.getElementById("beforeText"),
+          beforeNote: document.getElementById("beforeNote"),
+          afterText: document.getElementById("afterText"),
+          afterNote: document.getElementById("afterNote"),
+        };
+
+        function showCase(key) {
+          const c = CASES[key] || CASES.delay;
+          els.beforeScore.textContent = c.beforeScore;
+          els.afterScore.textContent = c.afterScore;
+          els.beforeText.textContent = c.beforeText;
+          els.beforeNote.textContent = c.beforeNote;
+          els.afterText.textContent = c.afterText;
+          els.afterNote.textContent = c.afterNote;
+          document.querySelectorAll(".compare-tab").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.case === key);
+          });
+        }
+
+        document.querySelectorAll(".compare-tab").forEach((btn) => {
+          btn.addEventListener("click", () => showCase(btn.dataset.case));
+        });
+        showCase("delay");
+      })();
+    </script>
+  </body>
+</html>

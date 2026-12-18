@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오피스랭 — 신입을 위한 회사어 해독 &amp; 답장 코치</title>
+    <link rel="icon" type="image/webp" href="/static/pet/idle.webp" />
+    <link rel="stylesheet" href="/static/css/tokens.css" />
+    <link rel="stylesheet" href="/static/css/app.css" />
+    <link rel="stylesheet" href="/static/css/hub.css" />
+    <link rel="stylesheet" href="/static/css/friendly.css" />
+    <link rel="stylesheet" href="/static/css/workday.css" />
+    <link rel="stylesheet" href="/static/css/studio.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand" id="brandLink">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <span class="brand-title">오피스랭</span>
+        </a>
+
+        <form id="askBar" class="ask-bar" autocomplete="off">
+          <input id="askInput" type="text" placeholder="AI에게 시키기  예) 내일 오후 3시 회의 잡아줘" aria-label="AI 비서에게 요청" />
+        </form>
+
+        <div class="topbar-actions">
+          <button id="openEngineModalBtn" type="button" class="status-pill clickable" title="AI 엔진 연결·로그인">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">연결 확인 중...</span>
+          </button>
+          <span class="tool-divider"></span>
+          <button id="pinWindowBtn" type="button" class="ghost-btn hidden" aria-label="항상 위에 고정" title="항상 위에 고정">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l6 6-3 1-4 5 1 3-1 1-9-9 1-1 3 1 5-4zM9 15l-6 6"/></svg>
+          </button>
+          <button id="openMistakeNoteBtn" type="button" class="ghost-btn" title="내가 자주 밟은 지뢰 모아보기">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h13q1 0 1 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM8 3v18m4-12h4m-4 4h3"/></svg>실수 노트 <span id="historyCount" class="badge-count">0</span>
+          </button>
+          <button id="openIntegrationsModalBtn" type="button" class="ghost-btn" title="Slack·Gmail·드라이브 연동" aria-label="연동 설정"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2m-4 4-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>연동</button>
+          <button id="customizeFab" type="button" class="ghost-btn" title="화면 꾸미기" aria-label="화면 꾸미기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 12 22q3 0 2-3t3-3q5 0 5-5 0-8-10-9ZM7 10h.5M11 7h.5M16 9h.5"/></svg></button>
+          <button id="themeToggleBtn" type="button" class="ghost-btn" aria-label="다크 모드 전환" title="낮과 밤 테마 전환">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10.1 10.1Z"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          </button>
+          <button id="compactBtn" type="button" class="ghost-btn hidden" title="펫으로 접기">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l6 6m-6 0h6V3m12 18-6-6m6 0h-6v6M21 9V3h-6M3 15v6h6"/></svg>펫으로 접기 <kbd>Esc</kbd>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <nav class="workspace-nav" aria-label="업무 메뉴">
+        <div class="nav-pills">
+          <button type="button" class="nav-pill nav-ai active" data-view="assistant" title="AI 비서 홈"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 11 2 12Q10 13 10 21Q11 13 19 12Q11 11 10 3Z M19 2v6 M16 5h6"/></svg>AI 비서</button>
+          <button type="button" class="nav-pill" data-view="today" title="오늘 브리핑"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19h18 M1 15h22 M6 15a6 6 0 0 1 12 0M12 2v3M3 6l2 2M21 6l-2 2"/></svg>오늘 브리핑<span id="todayNavDot" class="pill-dot hidden"></span></button>
+          <span class="nav-heading">업무 도구</span>
+          <button type="button" class="nav-pill" data-view="coach" title="답장 코치"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6l-6 4ZM7 8h10m-10 5h6"/></svg>답장 코치</button>
+          <button type="button" class="nav-pill" data-view="compose" title="메일 작성"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M9 15l1-4 9-9 3 3-9 9Z"/></svg>메일 작성</button>
+          <button type="button" class="nav-pill" data-view="meeting" title="회의 녹음"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>회의 녹음</button>
+          <button type="button" class="nav-pill" data-view="calendar" title="캘린더"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16q1 0 1 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 1-2ZM7 3v4m10-4v4M3 10h18M7 14h1m4 0h1m-6 3h1"/></svg>캘린더</button>
+          <button type="button" class="nav-pill" data-view="glossary" title="회사어 사전"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>회사어 사전</button>
+          <button type="button" class="nav-pill" data-view="links" title="링크 자료함"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 5a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>링크 자료함</button>
+          <span class="nav-heading">연결 서비스</span>
+          <button type="button" class="nav-pill" data-view="mail" title="받은 메일"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 7l9 6 9-6"/></svg>받은 메일<span id="mailNavDot" class="pill-dot demo"></span></button>
+          <button type="button" class="nav-pill" data-view="slack" title="슬랙"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3 7 21M17 3l-3 18M3 9h18M3 15h18"/></svg>슬랙<span id="slackNavDot" class="pill-dot demo"></span></button>
+          <button type="button" class="nav-pill" data-view="drive" title="드라이브"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7q0-2 2-2h5l2 3h8q2 0 2 2v8q0 2-2 2H5q-2 0-2-2Z"/></svg>드라이브<span id="driveNavDot" class="pill-dot demo"></span></button>
+          <button id="aiFeaturesToggle" type="button" aria-haspopup="dialog" aria-controls="aiFeatures">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>전체 기능
+          </button>
+        </div>
+      </nav>
+
+      <div id="viewBar" class="view-bar hidden">
+        <button id="viewBackBtn" type="button" class="mini-btn">← AI 비서로</button>
+        <strong id="viewBarTitle"></strong>
+        <button id="viewPopoutBtn" type="button" class="mini-btn" title="이 화면을 따로 창으로 열기">↗ 새 창으로</button>
+      </div>
+
+      <!-- VIEW: AI 비서 (메인) -->
+      <div id="viewAssistant" class="workspace-view">
+        <div class="ai-shell">
+          <div class="welcome">
+            <div class="lake-clock">
+              <time id="lakeTime"></time>
+              <span id="aiHeroDate"></span>
+            </div>
+            <div id="playground">
+              <div class="lake-light" aria-hidden="true"></div>
+              <div id="homePet" class="pet-stage" aria-hidden="true"></div>
+              <button id="greetPet" type="button" aria-label="키로와 대화하기">
+                <span class="pet-speech" id="aiHeroTitle">무엇을 도와드릴까요?</span>
+              </button>
+            </div>
+          <div class="ai-chat-bar">
+            <button id="aiHomeBtn" type="button" class="mini-btn">← 홈으로</button>
+            <span class="ai-chat-title">키로와 대화 중</span>
+            <button id="aiNewChatBtn" type="button" class="mini-btn">새 대화</button>
+          </div>
+          <div id="aiLog" class="ai-log" aria-live="polite"></div>
+
+          <form id="aiForm" class="ai-form">
+            <button type="button" id="showSuggestions" aria-expanded="false" aria-controls="aiChips" aria-label="추천 요청 보기" title="추천 요청 보기">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 15c0-3-3-3-3-7a6.5 6.5 0 0 1 13 0c0 4-3 4-3 7z"/></svg>
+            </button>
+            <textarea id="aiInput" aria-label="키로에게 요청" rows="1" placeholder="키로에게 물어보거나 할 일을 입력하세요"></textarea>
+            <button id="aiResumeChatBtn" type="button" class="mini-btn" hidden>대화 이어가기</button>
+            <button type="submit" class="primary-btn ai-send" aria-label="보내기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+          </form>
+          <div id="aiChips" class="ai-chips quick"></div>
+          </div>
+
+          <dialog id="aiFeatures" class="toolbox" aria-labelledby="featuresTitle">
+            <div class="ai-section-head">
+              <h2 id="featuresTitle">전체 기능</h2>
+              <form method="dialog"><button aria-label="닫기" class="ghost-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button></form>
+            </div>
+            <div id="aiFeatureGrid" class="ai-feature-grid"></div>
+          </dialog>
+          <section id="aiGlance" class="ai-glance" aria-label="오늘 브리핑">
+            <button type="button" class="briefing-link" data-goto="today">오늘 브리핑<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="ai-glance-grid">
+              <button type="button" class="glance-tile" data-open="today">
+                <span class="glance-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0l2 7H3ZM10 20q2 3 4 0"/></svg>확인할 연락</span>
+                <strong id="glanceContacts" class="glance-value">-</strong>
+                <span id="glanceContactsSub" class="glance-sub">불러오는 중</span>
+              </button>
+              <button type="button" class="glance-tile" data-open="calendar">
+                <span class="glance-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .1 0ZM12 6v6l4 2"/></svg>다음 일정</span>
+                <strong id="glanceEvent" class="glance-value">-</strong>
+                <span id="glanceEventSub" class="glance-sub">불러오는 중</span>
+              </button>
+              <button type="button" class="glance-tile" data-open="mail">
+                <span class="glance-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 7l9 6 9-6"/></svg>답장할 메일</span>
+                <strong id="glanceMail" class="glance-value">-</strong>
+                <span id="glanceMailSub" class="glance-sub">불러오는 중</span>
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- VIEW: 오늘 (브리핑) -->
+      <div id="viewToday" class="workspace-view hidden">
+        <section class="intro">
+          <h1 id="todayGreeting">오늘의 업무</h1>
+          <p id="todaySummary">매일 아침 8시 30분에 전날 연락과 오늘 일정을 모아 알려 드려요.</p>
+        </section>
+
+        <div id="briefingBanner" class="briefing-banner hidden">
+          <span id="briefingBannerText">새 아침 브리핑이 도착했어요.</span>
+          <button id="briefingBannerBtn" type="button" class="mini-btn solid">확인</button>
+        </div>
+
+        <div class="today-grid">
+          <section class="panel">
+            <div class="wd-head">
+              <h2>확인할 연락</h2>
+              <div class="wd-actions">
+                <button id="briefingRunBtn" type="button" class="mini-btn">지금 브리핑 만들기</button>
+              </div>
+            </div>
+            <div id="briefingItems" class="wd-list"></div>
+            <div class="briefing-settings">
+              <label class="switch-row"><input id="briefingEnabled" type="checkbox" /> 매일 아침 브리핑 알림</label>
+              <input id="briefingTime" type="time" value="08:30" aria-label="브리핑 시각" />
+              <button id="notifyPermBtn" type="button" class="mini-btn">알림 허용</button>
+              <label id="loginItemRow" class="switch-row hidden"><input id="loginItemToggle" type="checkbox" /> 컴퓨터를 켜면 자동 실행 (꺼 둬도 브리핑을 받아요)</label>
+            </div>
+          </section>
+
+          <div class="today-side">
+            <section class="panel">
+              <div class="wd-head">
+                <h2>오늘 일정</h2>
+                <button type="button" class="mini-btn" data-goto="calendar">캘린더 열기</button>
+              </div>
+              <div id="todayEvents" class="wd-list"></div>
+            </section>
+            <section id="suggestedPanel" class="panel hidden">
+              <div class="wd-head"><h2>대화에서 찾은 일정</h2></div>
+              <div id="suggestedEvents" class="wd-list"></div>
+            </section>
+            <section class="panel quick-panel">
+              <h2>바로 하기</h2>
+              <div class="quick-grid">
+                <button type="button" class="quick-tile" data-goto="meeting"><strong>회의 녹음</strong><span>녹음하고 요약받기</span></button>
+                <button type="button" class="quick-tile" data-goto="compose"><strong>새 메일 쓰기</strong><span>보내기 전 검수</span></button>
+                <button type="button" class="quick-tile" data-goto="coach"><strong>답장 코치</strong><span>속뜻 해독·답장 검사</span></button>
+                <button type="button" class="quick-tile" data-goto="mail"><strong>받은 메일</strong><span>AI 초안으로 답장</span></button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: 회의 녹음 -->
+      <div id="viewMeeting" class="workspace-view hidden">
+        <section class="intro">
+          <h1>회의 녹음 · 요약</h1>
+          <p>녹음하면 말한 내용이 바로 글로 바뀌고, 끝나면 요약·결정사항·할 일·일정을 정리해 드려요.</p>
+        </section>
+        <div class="meeting-live">
+          <section class="panel rec-panel">
+            <div class="rec-row">
+              <button id="recBtn" type="button" class="rec-btn"><span class="rec-dot"></span><span id="recBtnText">녹음 시작</span></button>
+              <span id="recTimer" class="rec-timer">00:00</span>
+            </div>
+            <div id="recMeter" class="rec-meter" aria-hidden="true"></div>
+            <p id="recStatus" class="rec-status">녹음을 시작하면 말한 내용이 오른쪽에 글자로 적혀요. 실시간이 안 되면 녹음이 끝난 뒤 글자로 바꿔 드려요.</p>
+            <label class="wd-label" for="meetingTitle">회의 제목 (비우면 자동)</label>
+            <input id="meetingTitle" type="text" class="wd-input" placeholder="예: 12월 캠페인 주간 회의" />
+            <div id="audioArea" class="audio-area hidden"></div>
+            <button id="meetingSummarizeBtn" type="button" class="primary-btn">회의 요약하기</button>
+          </section>
+          <section class="panel transcript-panel">
+            <div class="wd-head">
+              <h2>실시간 받아쓰기</h2>
+              <span id="liveState" class="live-state">대기 중</span>
+            </div>
+            <textarea id="meetingTranscript" class="input-box" placeholder="녹음을 시작하면 말한 내용이 여기에 바로 적혀요. 받아쓰기가 안 되는 환경이면 직접 입력하거나 붙여넣을 수 있어요."></textarea>
+            <div id="liveInterim" class="live-interim" aria-live="polite"></div>
+            <div class="stt-file">
+              <div class="stt-file-actions">
+                <button id="sttConvertRecBtn" type="button" class="mini-btn solid hidden">방금 녹음을 글자로 바꾸기</button>
+                <label class="mini-btn stt-upload">녹음 파일 올리기
+                  <input id="sttFileInput" type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.webm,.aac,.ogg" hidden />
+                </label>
+                <span class="stt-file-hint">휴대폰 녹음(m4a·mp3)도 글자로 바꿔 드려요</span>
+              </div>
+              <div id="sttProgress" class="stt-progress hidden">
+                <div class="stt-progress-bar"><i id="sttProgressFill"></i></div>
+                <span id="sttProgressText"></span>
+              </div>
+            </div>
+            <div id="sttHelp" class="stt-help hidden">
+              <span>데스크톱 앱에서는 실시간 받아쓰기가 안 돼요. 녹음을 끝내면 녹음 파일을 자동으로 글자로 바꿔 드려요.</span>
+              <button id="sttOpenBrowserBtn" type="button" class="mini-btn">실시간이 필요하면 브라우저에서 열기</button>
+            </div>
+          </section>
+        </div>
+        <section class="panel" style="margin-top:20px">
+          <div id="meetingResult" class="wd-empty">요약 결과가 여기에 나와요.</div>
+        </section>
+        <section class="panel" style="margin-top:20px">
+          <div class="wd-head"><h2>지난 회의</h2></div>
+          <div id="meetingHistory" class="wd-list"></div>
+        </section>
+      </div>
+
+      <!-- VIEW: 캘린더 -->
+      <div id="viewCalendar" class="workspace-view hidden">
+        <section class="intro">
+          <h1>캘린더</h1>
+          <p>일정을 직접 추가하거나, 대화·메일을 붙여넣으면 날짜와 시간을 찾아 일정 후보로 보여 드려요.</p>
+        </section>
+        <div id="calGoogleBar" class="cal-google hidden"></div>
+        <div class="cal-grid">
+          <section class="panel">
+            <div class="cal-head">
+              <button id="calPrev" type="button" class="mini-btn" aria-label="이전 달">‹</button>
+              <strong id="calTitle"></strong>
+              <button id="calNext" type="button" class="mini-btn" aria-label="다음 달">›</button>
+              <button id="calToday" type="button" class="mini-btn">오늘</button>
+            </div>
+            <div class="cal-weekdays"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+            <div id="calCells" class="cal-cells"></div>
+          </section>
+          <div class="cal-side">
+            <section class="panel">
+              <div class="wd-head"><h2 id="calDayTitle">선택한 날</h2></div>
+              <div id="calDayEvents" class="wd-list"></div>
+              <form id="calAddForm" class="cal-form">
+                <input id="calAddTitle" class="wd-input" type="text" placeholder="일정 제목" required />
+                <div class="cal-form-row">
+                  <input id="calAddDate" class="wd-input" type="date" required />
+                  <input id="calAddStart" class="wd-input" type="time" aria-label="시작 시간" />
+                  <input id="calAddEnd" class="wd-input" type="time" aria-label="종료 시간" />
+                </div>
+                <input id="calAddPlace" class="wd-input" type="text" placeholder="장소 (선택)" />
+                <label id="calSyncRow" class="switch-row hidden"><input id="calSyncGoogle" type="checkbox" checked /> Google 캘린더에도 추가</label>
+                <button type="submit" class="mini-btn solid">일정 추가</button>
+              </form>
+            </section>
+            <section class="panel">
+              <div class="wd-head"><h2>대화에서 일정 찾기</h2></div>
+              <textarea id="calExtractInput" class="input-box" style="min-height:90px" placeholder="예: 내일 오후 3시에 주간 회의 있고, 금요일까지 시안 전달 부탁드려요."></textarea>
+              <button id="calExtractBtn" type="button" class="mini-btn solid" style="margin-top:8px">일정 찾기</button>
+              <div id="calExtractResult" class="wd-list" style="margin-top:10px"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: 새 메일 쓰기 코치 -->
+      <div id="viewCompose" class="workspace-view hidden">
+        <section class="intro">
+          <h1>새 메일 쓰기 코치</h1>
+          <p>받는 사람·참조·숨은참조 배치, 제목 말머리, 첨부 누락을 보내기 전에 점검해 드려요.</p>
+        </section>
+        <div class="compose-grid">
+          <section class="panel">
+            <div class="compose-field"><label for="cmTo">받는 사람 (To)</label><input id="cmTo" class="wd-input" type="text" placeholder="실제로 답하거나 처리할 담당자" /></div>
+            <div class="compose-field"><label for="cmCc">참조 (CC)</label><input id="cmCc" class="wd-input" type="text" placeholder="진행 상황을 알아야 하는 팀장·사수" /></div>
+            <div class="compose-field"><label for="cmBcc">숨은참조 (BCC)</label><input id="cmBcc" class="wd-input" type="text" placeholder="서로 주소가 보이면 안 되는 외부 수신자" /></div>
+            <details class="advanced-box">
+              <summary>더 정확하게 점검하기 (선택)</summary>
+              <div class="compose-field"><label for="cmBosses">내 상사·팀장 주소</label><input id="cmBosses" class="wd-input" type="text" placeholder="a@company.co.kr, b@company.co.kr" /></div>
+              <div class="compose-field"><label for="cmDomain">우리 회사 도메인</label><input id="cmDomain" class="wd-input" type="text" placeholder="company.co.kr" /></div>
+              <div class="compose-field">
+                <label>내 서명 (메일 끝에 자동으로 붙어요)</label>
+                <div class="sig-row">
+                  <input id="cmSigName" class="wd-input" type="text" placeholder="이름 (예: 김신입)" />
+                  <input id="cmSigTeam" class="wd-input" type="text" placeholder="소속 팀" />
+                  <input id="cmSigPhone" class="wd-input" type="text" placeholder="연락처" />
+                </div>
+              </div>
+            </details>
+            <div class="compose-field"><label for="cmSubject">제목</label><input id="cmSubject" class="wd-input" type="text" placeholder="예: [요청] 12월 주간보고 검토" /></div>
+            <div class="compose-field"><label for="cmBody">본문</label><textarea id="cmBody" class="input-box" placeholder="안녕하세요 OOO님,"></textarea></div>
+            <div class="compose-field">
+              <label for="cmFiles">첨부파일</label>
+              <input id="cmFiles" type="file" multiple class="file-input" />
+              <div id="cmFileList" class="file-list"></div>
+              <input id="cmAttach" type="hidden" value="0" />
+            </div>
+            <div class="reply-actions">
+              <button id="cmCheckBtn" type="button" class="primary-btn" style="flex:1">보내기 전 검수하기</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div id="cmResult" class="wd-empty">검수 결과가 여기에 나와요.</div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 1: 답장 코치 (속뜻 해독 + 지뢰 탐지) -->
+      <div id="viewCoach" class="workspace-view hidden">
+        <section class="intro">
+          <h1>상사 메시지, 무슨 뜻인지 모르겠다면</h1>
+          <p>받은 메시지를 붙여넣으면 속뜻과 답장 예시를, 내가 쓴 답장을 붙여넣으면 보내기 전에 위험한 표현을 찾아 드려요.</p>
+        </section>
+
+        <details class="preset-strip" id="presetDetails" open>
+          <summary>
+            <span class="preset-label"><span class="preset-tag">처음이세요?</span> 예시를 눌러 먼저 써 보세요</span>
+          </summary>
+          <div id="presetGrid" class="preset-grid"></div>
+        </details>
+
+        <section class="workbench">
+          <!-- 왼쪽: 입력 패널 -->
+          <div class="panel">
+            <div class="mode-tabs" role="tablist">
+              <button id="tabDecode" type="button" role="tab" aria-selected="true" class="mode-tab active">
+                1. 받은 메시지 읽기
+              </button>
+              <button id="tabCheck" type="button" role="tab" aria-selected="false" class="mode-tab">
+                2. 내 답장 검사
+              </button>
+            </div>
+
+            <!-- 드라이브에서 붙인 참고 문서 배지 -->
+            <div id="attachedDocBar" class="attached-doc-bar hidden">
+              <span id="attachedDocName"> 참고 문서 연결됨</span>
+              <button id="clearAttachedDocBtn" type="button" class="clear-link" style="color: var(--accent);">해제</button>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span id="senderFieldLabel">누가 보낸 메시지인가요?</span>
+              </div>
+              <div id="senderChips" class="chip-row">
+                <button type="button" class="chip active" data-value="boss">팀장·임원</button>
+                <button type="button" class="chip" data-value="senior">사수·선임</button>
+                <button type="button" class="chip" data-value="peer">타팀 동료</button>
+                <button type="button" class="chip" data-value="client">외부 거래처</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label"><span>어디로 오고 가나요?</span></div>
+              <div id="channelChips" class="chip-row">
+                <button type="button" class="chip active" data-value="slack"> 슬랙·메신저</button>
+                <button type="button" class="chip" data-value="email"> 이메일</button>
+              </div>
+            </div>
+
+            <div id="toneFieldGroup" class="field-group hidden">
+              <div class="field-label"><span>원하는 교정 톤</span></div>
+              <div id="toneChips" class="chip-row">
+                <button type="button" class="chip active" data-value="safe"> 정중·안전형</button>
+                <button type="button" class="chip" data-value="proactive"> 센스·적극형</button>
+                <button type="button" class="chip" data-value="negotiate"> 일정 조율형</button>
+              </div>
+            </div>
+
+            <div id="receivedContextGroup" class="field-group hidden">
+              <div class="field-label">
+                <span>상대방이 보낸 메시지 (선택 · 맥락 참고용)</span>
+              </div>
+              <input
+                id="receivedContextInput"
+                type="text"
+                class="context-input"
+                placeholder="예: 오늘 중으로 자료 한번 봐주실 수 있을까요?"
+              />
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span id="textareaLabel">받은 메시지 붙여넣기</span>
+                <button id="clearInputBtn" type="button" class="clear-link">지우기</button>
+              </div>
+              <textarea
+                id="mainTextarea"
+                class="input-box"
+                placeholder="예: 혹시 바쁘실 텐데 오늘 중으로 자료 한번만 봐주실 수 있을까요?^^ 급한 건 아니에요~"
+              ></textarea>
+              <div class="input-meta">
+                <span id="inputGuideText">상사·거래처의 애매한 메시지를 그대로 붙여넣으세요.</span>
+                <span id="charCount">0자</span>
+              </div>
+              <div id="livePreview" class="live-preview hidden">
+                <div id="liveSummary" class="live-summary" aria-live="polite"></div>
+                <div id="liveHighlight" class="highlight-surface"></div>
+              </div>
+            </div>
+
+            <button id="analyzeBtn" type="button" class="primary-btn">
+              <span id="analyzeBtnText">속뜻 해독하기</span>
+            </button>
+            <div class="shortcut-note">Cmd/Ctrl + Enter로도 실행돼요</div>
+          </div>
+
+          <!-- 오른쪽: 결과 대시보드 -->
+          <div id="resultPanel" class="panel result-panel" aria-live="polite">
+            <div class="empty-state">
+              <h2>이렇게 사용해요</h2>
+              <ol class="steps">
+                <li><strong>붙여넣기</strong><span>받은 메시지 또는 내가 쓴 답장을 왼쪽에 넣어요.</span></li>
+                <li><strong>누른 뒤 5초</strong><span>속뜻, 해야 할 일, 위험한 표현을 보여 줘요.</span></li>
+                <li><strong>복사해서 보내기</strong><span>다듬어진 답장을 그대로 복사하면 끝이에요.</span></li>
+              </ol>
+              <p class="empty-note">AI 연결 없이도 기본 분석은 바로 동작해요.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW: 회사어 사전 -->
+      <div id="viewGlossary" class="workspace-view hidden">
+        <section class="intro">
+          <h1>회사어 사전</h1>
+          <p>"편하실 때 봐주세요"는 정말 편할 때일까요? 자주 쓰는 표현의 속뜻과 대응법을 모아 뒀어요.</p>
+        </section>
+        <div class="glossary-search">
+          <input id="glossarySearchInput" type="search" placeholder="표현이나 단어로 검색 (예: 오늘 중, 방향성)" />
+        </div>
+        <div id="glossaryList" class="glossary-grid"></div>
+      </div>
+
+      <!-- VIEW 2: 슬랙 연동 워크스페이스 -->
+      <div id="viewSlack" class="workspace-view hidden">
+        <div class="hub-layout">
+          <aside class="hub-sidebar">
+            <div class="hub-head">
+              <h3> 슬랙 채널</h3>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span id="slackSourceBadge" class="source-badge demo">체험 모드</span>
+                <button id="refreshSlackBtn" type="button" class="mini-btn">새로고침</button>
+              </div>
+            </div>
+            <div id="slackChannelList" class="item-list"></div>
+            <div style="margin-top: 12px;">
+              <button id="openSlackSetupBtn" type="button" class="mini-btn" style="width: 100%; justify-content: center;">
+                 실제 Slack 토큰·웹훅 연결하기
+              </button>
+            </div>
+          </aside>
+
+          <section class="hub-main">
+            <div class="hub-head">
+              <div>
+                <h2 id="slackChannelTitle"># 채널을 선택해 주세요</h2>
+                <div id="slackChannelTopic" style="font-size: 12.5px; color: var(--text-muted);"></div>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button id="reloadSlackMsgsBtn" type="button" class="mini-btn">메시지 불러오기</button>
+              </div>
+            </div>
+
+            <div id="slackMessageFeed" class="slack-feed"></div>
+
+            <div class="composer-box">
+              <textarea id="slackComposerInput" placeholder="이 채널에 보낼 답장을 입력하세요. '지뢰 검수 후 보내기'를 누르면 실수 표현을 먼저 점검합니다."></textarea>
+              <div class="reply-actions" style="justify-content: space-between;">
+                <div class="reply-actions">
+                  <button id="slackCheckBeforeSendBtn" type="button" class="mini-btn"> 지뢰 검수하러 가기</button>
+                  <button id="slackSendDirectBtn" type="button" class="mini-btn solid"> 슬랙으로 전송</button>
+                  <button id="discordSendDirectBtn" type="button" class="mini-btn"> Discord 웹훅 전송</button>
+                </div>
+                <span style="font-size: 12px; color: var(--text-muted);">발송 전 지뢰 탐지로 실수를 막아 보세요</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 3: Gmail 메일 관리 -->
+      <div id="viewMail" class="workspace-view hidden">
+        <div class="hub-layout">
+          <aside class="hub-sidebar">
+            <div class="hub-head">
+              <h3> 메일함</h3>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span id="mailSourceBadge" class="source-badge demo">체험 모드</span>
+                <button id="refreshMailBtn" type="button" class="mini-btn">동기화</button>
+              </div>
+            </div>
+            <div id="mailList" class="item-list"></div>
+            <div style="margin-top: 12px;">
+              <button id="openGoogleSetupBtn" type="button" class="mini-btn" style="width: 100%; justify-content: center;">
+                 Google 계정 연결 (Gmail · 드라이브)
+              </button>
+            </div>
+          </aside>
+
+          <section class="hub-main">
+            <div id="mailDetailArea">
+              <div class="empty-state">
+                <div class="empty-icon"></div>
+                <h2>확인할 메일을 선택해 주세요</h2>
+                <p>왼쪽 목록에서 메일을 고르면 속뜻 해독, 답장 지뢰 검수, Gmail 바로 발송까지 이어집니다.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 4: Google 드라이브 문서 관리 -->
+      <div id="viewDrive" class="workspace-view hidden">
+        <div class="hub-layout">
+          <aside class="hub-sidebar">
+            <div class="hub-head">
+              <h3> Google 드라이브</h3>
+              <span id="driveSourceBadge" class="source-badge demo">체험 모드</span>
+            </div>
+            <div class="drive-ai-row">
+              <button id="driveAiOrganizeBtn" type="button" class="mini-btn solid" style="width:100%;justify-content:center"> AI로 드라이브 정리하기</button>
+            </div>
+            <div class="drive-toolbar">
+              <input id="driveSearchInput" type="text" placeholder="문서 제목·내용 검색" />
+              <select id="driveKindSelect" aria-label="파일 종류">
+                <option value="all">전체</option>
+                <option value="document">문서</option>
+                <option value="spreadsheet">시트</option>
+                <option value="pdf">PDF</option>
+                <option value="folder">폴더</option>
+              </select>
+              <button id="driveSearchBtn" type="button" class="mini-btn solid">검색</button>
+            </div>
+            <div id="driveFileList" class="item-list"></div>
+          </aside>
+
+          <section class="hub-main">
+            <div id="drivePreviewArea">
+              <div class="empty-state">
+                <div class="empty-icon"></div>
+                <h2>참고할 사내 문서를 선택해 주세요</h2>
+                <p>
+                  드라이브 문서를 미리 보고 <strong>'답장 참고 자료로 붙이기'</strong>를 누르면,
+                  AI가 사내 규정·일정표 내용을 반영해 답장을 교정해 드립니다.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <!-- VIEW: 링크 자료함 -->
+      <div id="viewLinks" class="workspace-view hidden">
+        <section class="intro">
+          <h1>링크 자료함</h1>
+          <p>링크를 붙여넣으면 키로가 내용을 읽고 요약·카테고리·태그를 붙여 정리해 둬요. 여러 개를 한 번에 넣어도 돼요.</p>
+        </section>
+        <section class="panel links-add">
+          <textarea id="linkInput" class="input-box links-input" placeholder="https://... (여러 개는 줄을 바꿔 붙여넣기)"></textarea>
+          <div class="links-add-row">
+            <input id="linkMemo" class="wd-input" type="text" maxlength="300" placeholder="메모 (선택) 예: 다음 주 기획 회의 참고" />
+            <select id="linkCategoryPick" class="wd-input links-cat-pick" aria-label="카테고리 직접 지정">
+              <option value="">카테고리: 자동 분류</option>
+            </select>
+            <button id="linkAddBtn" type="button" class="primary-btn">읽고 정리하기</button>
+          </div>
+          <p id="linkStatus" class="links-status" aria-live="polite"></p>
+        </section>
+        <div class="links-toolbar">
+          <div id="linkCats" class="links-cats" role="tablist" aria-label="카테고리"></div>
+          <div class="links-tools">
+            <input id="linkSearch" class="wd-input" type="search" placeholder="제목·요약·태그 검색" />
+            <button id="linkRegroupBtn" type="button" class="mini-btn" title="저장한 링크 전체를 비슷한 것끼리 다시 묶어요">AI로 다시 분류</button>
+            <button id="linkUndoBtn" type="button" class="mini-btn hidden">분류 되돌리기</button>
+          </div>
+        </div>
+        <div id="linkList" class="links-list"></div>
+      </div>
+    </main>
+    <footer class="site-foot">오피스랭 · <a href="/landing">서비스 소개</a></footer>
+
+    <dialog id="calEditDialog" class="cal-edit-dialog" aria-labelledby="calEditHeading">
+      <form id="calEditForm" class="cal-form">
+        <h2 id="calEditHeading">일정 수정</h2>
+        <p id="calEditSync" class="cal-edit-sync hidden">저장하면 Google 캘린더에도 반영돼요.</p>
+        <label>제목 <input name="title" class="wd-input" type="text" maxlength="80" required autofocus /></label>
+        <div class="cal-edit-times">
+          <label>시작 날짜 <input name="date" class="wd-input" type="date" required /></label>
+          <label id="calEditEndDateRow" class="hidden">종료 날짜 <input name="endDate" class="wd-input" type="date" /></label>
+        </div>
+        <div class="cal-edit-times">
+          <label>시작 시간 <input name="start" class="wd-input" type="time" /></label>
+          <label>종료 시간 <input name="end" class="wd-input" type="time" /></label>
+        </div>
+        <label>장소 <input name="place" class="wd-input" type="text" maxlength="60" /></label>
+        <p id="calEditError" class="cal-edit-error hidden" role="alert"></p>
+        <div class="wd-row-actions">
+          <button id="calEditCancel" class="mini-btn" type="button">취소</button>
+          <button class="mini-btn solid" type="submit">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- 모달 1: 구독제 AI 엔진 연결·로그인 -->
+    <div id="engineModalBackdrop" class="modal-backdrop">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="구독제 AI 엔진 연결">
+        <div class="modal-head">
+          <h3> 구독제 AI 엔진 연결 (API 키 불필요)</h3>
+          <div style="display: flex; gap: 6px;">
+            <button id="refreshEnginesBtn" type="button" class="mini-btn">상태 새로고침</button>
+            <button id="closeEngineModalBtn" type="button" class="mini-btn">닫기</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p style="margin: 0 0 14px; font-size: 13px; color: var(--text-secondary);">
+            보유하신 구독 계정으로 로그인해 연결하면 별도 API 과금 없이 실시간 AI 속뜻 해독과 정밀 지뢰 검수를 사용할 수 있습니다.
+          </p>
+          <div id="engineCardList" class="engine-card-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모달 2: 외부 연동 설정 (Slack · Discord · Google) -->
+    <div id="integrationsModalBackdrop" class="modal-backdrop">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="외부 서비스 연동 설정">
+        <div class="modal-head">
+          <h3> 외부 서비스 연동 (Slack · Gmail · 드라이브)</h3>
+          <button id="closeIntegrationsModalBtn" type="button" class="mini-btn">닫기</button>
+        </div>
+        <div class="modal-body">
+          <div class="mode-tabs" style="margin-bottom: 16px;">
+            <button id="intTabSlack" type="button" class="mode-tab active"> Slack · Discord</button>
+            <button id="intTabGoogle" type="button" class="mode-tab"> Google (Gmail · 드라이브)</button>
+          </div>
+
+          <!-- Slack / Discord 설정 폼 -->
+          <div id="intPanelSlack" class="form-stack">
+            <div id="slackConnSummary" class="meaning-box" style="margin-bottom: 4px;"></div>
+            <div id="slackAuthFlowArea"></div>
+            <div class="reply-actions">
+              <button id="startSlackLoginBtn" type="button" class="primary-btn google-login-btn"> Slack으로 로그인</button>
+            </div>
+            <p class="google-note">로그인하면 워크스페이스의 채널 메시지를 읽고 답장을 보낼 수 있어요.</p>
+            <details id="slackAdvanced" class="advanced-box">
+              <summary>직접 입력: 토큰·웹훅 (로그인을 쓸 수 없을 때)</summary>
+              <div class="form-field">
+                <label for="slackBotTokenInput">Slack Bot Token (xoxb-)</label>
+                <input id="slackBotTokenInput" type="password" placeholder="xoxb-..." autocomplete="off" />
+              </div>
+              <div class="form-field">
+                <label for="slackWebhookInput">Slack Incoming Webhook URL (빠른 전송용)</label>
+                <input id="slackWebhookInput" type="url" placeholder="https://hooks.slack.com/services/..." />
+              </div>
+              <div class="form-field">
+                <label for="discordWebhookInput">Discord Webhook URL</label>
+                <input id="discordWebhookInput" type="url" placeholder="https://discord.com/api/webhooks/..." />
+              </div>
+              <div class="reply-actions">
+                <button id="saveSlackConfigBtn" type="button" class="mini-btn solid">저장 및 연결 확인</button>
+              </div>
+            </details>
+            <div class="reply-actions">
+              <button id="disconnectSlackBtn" type="button" class="mini-btn">연동 해제 (체험 모드로)</button>
+            </div>
+            <p class="google-note" style="font-size: 12px;">
+              토큰은 이 컴퓨터의 <code>.homes/</code>에만 저장되며 Git에 올라가지 않습니다.
+            </p>
+          </div>
+
+          <!-- Google OAuth 설정 폼 -->
+          <div id="intPanelGoogle" class="form-stack hidden">
+            <div id="googleConnSummary" class="meaning-box" style="margin-bottom: 4px;"></div>
+            <div id="googleAccountsArea"></div>
+            <div id="googleAuthFlowArea"></div>
+            <div class="reply-actions">
+              <button id="startGoogleLoginBtn" type="button" class="primary-btn google-login-btn"> Google로 로그인</button>
+            </div>
+            <p class="google-note">
+              로그인 한 번으로 <strong>Gmail</strong>(메일 읽기·답장 발송)과 <strong>드라이브</strong>(문서 읽기)가 함께 연결돼요.
+            </p>
+            <details id="googleAdvanced" class="advanced-box">
+              <summary>개발자 설정: OAuth 클라이언트 직접 등록</summary>
+              <div class="form-field">
+                <label for="googleClientJsonInput">Google Cloud 데스크톱 OAuth JSON (앱에 기본 클라이언트가 없을 때만 최초 1회)</label>
+                <textarea id="googleClientJsonInput" placeholder='{"installed":{"client_id":"...","client_secret":"..."}}'></textarea>
+              </div>
+              <div class="reply-actions">
+                <button id="saveGoogleClientBtn" type="button" class="mini-btn">OAuth 설정 저장</button>
+              </div>
+            </details>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 내 실수 노트 드로어 -->
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside id="mistakeDrawer" class="drawer" aria-label="내 실수 노트">
+      <div class="drawer-head">
+        <h3> 내 실수 노트</h3>
+        <div style="display: flex; gap: 6px;">
+          <button id="clearHistoryBtn" type="button" class="mini-btn">기록 비우기</button>
+          <button id="closeDrawerBtn" type="button" class="mini-btn">닫기</button>
+        </div>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+
+    <div id="pet" class="pet" data-state="idle" aria-live="polite">
+      <div id="petPanel" class="pet-panel hidden" role="dialog" aria-label="AI 펫 대화">
+        <div class="pet-panel-head">
+          <strong>키로</strong>
+          <span class="pet-panel-actions">
+            <button id="petExpandBtn" type="button" class="mini-btn" title="큰 화면에서 이어서">큰 화면</button>
+            <button id="petCloseBtn" type="button" class="mini-btn" aria-label="닫기">✕</button>
+          </span>
+        </div>
+        <div id="petLog" class="pet-log"></div>
+        <form id="petForm" class="pet-form">
+          <input id="petInput" type="text" placeholder="키로에게 시키기" autocomplete="off" />
+          <button type="submit" class="mini-btn solid">보내기</button>
+        </form>
+      </div>
+      <div id="petBubble" class="pet-bubble hidden"></div>
+      <button id="petBody" type="button" class="pet-body" aria-label="AI 펫 키로 열기">
+        <span id="miniPet" class="pet-stage" aria-hidden="true"></span>
+        <span id="petBadge" class="pet-badge hidden"></span>
+      </button>
+    </div>
+
+    <aside id="customizePanel" class="customize-panel hidden" aria-label="대화로 화면 꾸미기">
+      <div class="customize-head">
+        <strong> 화면 꾸미기</strong>
+        <div>
+          <button id="customizeResetBtn" type="button" class="mini-btn">초기화</button>
+          <button id="customizeCloseBtn" type="button" class="mini-btn">닫기</button>
+        </div>
+      </div>
+      <div id="customizeLog" class="customize-log"></div>
+      <div id="customizeChips" class="customize-chips">
+        <button type="button" class="chip">다크 모드로</button>
+        <button type="button" class="chip">글씨 크게</button>
+        <button type="button" class="chip">보라색으로</button>
+        <button type="button" class="chip">위아래로 배치</button>
+        <button type="button" class="chip">슬랙 탭 숨겨줘</button>
+      </div>
+      <form id="customizeForm" class="customize-form">
+        <input id="customizeInput" type="text" placeholder="예: 글씨 좀 크게 하고 초록색으로 바꿔줘" autocomplete="off" />
+        <button type="submit" class="mini-btn solid">보내기</button>
+      </form>
+    </aside>
+
+    <div id="petNotice" role="status" aria-live="polite" hidden>
+      <span id="noticePet" class="pet-stage" aria-hidden="true"></span>
+      <span id="noticeText"></span>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/highlight.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/integrations.js"></script>
+    <script src="/static/js/workday.js"></script>
+    <script src="/static/js/links.js"></script>
+    <script src="/static/js/assistant.js"></script>
+    <script src="/static/js/customize.js"></script>
+    <script src="/static/js/pet.js"></script>
+    <script src="/static/js/companion.js"></script>
+    <script src="/static/lake/suncalc/suncalc.js"></script>
+    <script type="importmap">{"imports":{"three":"/static/lake/three/build/three.module.min.js"}}</script>
+    <script type="module" src="/static/js/lake.js"></script>
+  </body>
+</html>
