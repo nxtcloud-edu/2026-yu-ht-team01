@@ -477,7 +477,9 @@ body .topbar #demoModeBtn.is-on { background: #efb757; border-color: #c98f2b; co
 .todo-panel { display: grid; gap: 10px }
 .todo-count { font: 700 12px var(--pixel); color: var(--text-muted) }
 .todo-count.warn { color: #c8384b }
-.todo-add { display: grid; grid-template-columns: 1fr 140px auto; gap: 6px }
+.todo-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px }
+.todo-add #todoText { grid-column: 1 / -1 }
+.todo-add button { white-space: nowrap }
 .todo-add input { min-height: 36px; padding: 6px 10px; font: inherit; font-size: 14px }
 .todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
 .todo-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1.5px solid #d3e3ea; border-radius: 12px; background: #fff; box-shadow: 0 2px 0 #0b405a14 }

@@ -54,6 +54,10 @@ images = {
     "meeting": webp(IMG / "meeting.png"),
     "links": webp(IMG / "links.png"),
     "chatlink": webp(IMG / "chat-link.png"),
+    "today": webp(IMG / "today.png"),
+    "news": webp(IMG / "news.png"),
+    "contacts": webp(IMG / "contacts.png"),
+    "weekly": webp(IMG / "weekly.png"),
     "kiro": raw(ROOT / "static/pet/idle.webp", "image/webp"),
     "appicon": raw(ROOT / "static/app-icon.png", "image/png"),
 }
