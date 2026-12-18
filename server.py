@@ -35,6 +35,7 @@ from core.link_library import LinkError, LinkLibrary
 from core.chat_history import ChatHistory
 from core.contacts import ContactBook
 from core.news import NewsService
+from core.todos import TodoStore
 from core.weekly_report import build as build_weekly_report
 from core.mailcoach import coach_mail, suggest_subject_ai
 from core.mailfilter import MailRules, annotate
@@ -87,12 +88,15 @@ class OfficeLangRuntime:
         self.chats = ChatHistory(data_dir)
         self.contacts = ContactBook(data_dir, self.google, lambda: self.analyzer.provider)
         self.news = NewsService(data_dir, self.links, lambda: self.analyzer.provider)
+        self.todos = TodoStore(data_dir)
         self.briefing.news = self.news
+        self.briefing.todos = self.todos
         self.assistant = Assistant(
             lambda: self.analyzer.provider, self.analyzer, self.calendar, self.meetings, self.briefing, self._briefing_mails,
             self.drive_org, self.google_research, self.links,
         )
         self.assistant.weekly_fn = self.weekly_report
+        self.assistant.todos = self.todos
 
     def weekly_report(self, now: Any = None) -> dict:
         import datetime as _dt
@@ -106,7 +110,7 @@ class OfficeLangRuntime:
                 return []
             return self.google.search_mails(f"in:sent after:{monday:%Y/%m/%d}", 12)
 
-        return build_weekly_report(now, self.calendar, self.meetings, self.links, sent, self.analyzer.provider, author)
+        return build_weekly_report(now, self.calendar, self.meetings, self.links, sent, self.analyzer.provider, author, self.todos)
 
     @staticmethod
     def _seed_demo(data_dir: Path) -> None:
@@ -354,6 +358,9 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     return
                 if path == "/api/news":
                     self._send_json(runtime.news.get())
+                    return
+                if path == "/api/todos":
+                    self._send_json(runtime.todos.list())
                     return
                 if path == "/api/chats":
                     self._send_json({"chats": runtime.chats.list()})
@@ -608,7 +615,8 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     if body is None:
                         return
                     text = str(body.get("text") or body.get("url") or "")[:20_000]
-                    self._send_json(runtime.links.add(text, str(body.get("memo") or ""), str(body.get("category") or "")))
+                    hint = body.get("hint") if isinstance(body.get("hint"), dict) else None
+                    self._send_json(runtime.links.add(text, str(body.get("memo") or ""), str(body.get("category") or ""), hint))
                     return
 
                 if path == "/api/links/update":
@@ -694,6 +702,34 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     if body is None:
                         return
                     self._send_json(runtime.set_demo(bool(body.get("on"))))
+                    return
+
+                if path == "/api/todos":
+                    body = self._read_json_body()
+                    if body is None:
+                        return
+                    source, ref = str(body.get("source") or "manual"), str(body.get("ref") or "")
+                    try:
+                        if isinstance(body.get("items"), list):
+                            added = runtime.todos.add_many([i for i in body["items"] if isinstance(i, dict)], source, ref)
+                        else:
+                            one = runtime.todos.add(str(body.get("text") or ""), str(body.get("due") or ""), source, ref)
+                            added = [one] if one else []
+                    except ValueError as err:
+                        self._send_json({"error": str(err)}, HTTPStatus.BAD_REQUEST)
+                        return
+                    self._send_json({"added": added, **runtime.todos.list()})
+                    return
+
+                if path == "/api/todos/update":
+                    body = self._read_json_body()
+                    if body is None:
+                        return
+                    changes = {k: body[k] for k in ("done", "text", "due") if k in body}
+                    try:
+                        self._send_json({"todo": runtime.todos.update(str(body.get("id") or ""), changes)})
+                    except KeyError:
+                        self._send_json({"error": "할 일을 찾을 수 없어요."}, HTTPStatus.NOT_FOUND)
                     return
 
                 if path == "/api/news/refresh":
@@ -945,6 +981,10 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     except PermissionError as err:
                         self._send_json({"error": str(err)}, HTTPStatus.FORBIDDEN)
                         return
+                    self._send_json({"ok": ok}, HTTPStatus.OK if ok else HTTPStatus.NOT_FOUND)
+                    return
+                if path.startswith("/api/todos/"):
+                    ok = runtime.todos.delete(unquote(path.rsplit("/", 1)[-1]))
                     self._send_json({"ok": ok}, HTTPStatus.OK if ok else HTTPStatus.NOT_FOUND)
                     return
                 if path.startswith("/api/news/interests/"):

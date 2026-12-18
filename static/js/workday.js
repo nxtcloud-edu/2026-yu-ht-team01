@@ -841,9 +841,31 @@
           const li = el("li");
           li.append(el("span", `owner${a.owner === "나" ? " me" : ""}`, a.owner), el("span", "", a.task));
           if (a.due) li.append(el("em", "", a.due));
+          const one = el("button", "mini-btn todo-pick", "할 일로 담기");
+          one.type = "button";
+          one.addEventListener("click", async () => {
+            try {
+              const added = await window.OfficeTodos.addMany([a], "meeting", m.title);
+              one.disabled = true;
+              one.textContent = added.length ? "담음" : "이미 있음";
+            } catch (err) { toast(err.message); }
+          });
+          li.append(one);
           ul.appendChild(li);
         });
         box.appendChild(ul);
+        const all = el("button", "mini-btn solid", "해야 할 일 모두 할 일 목록에 담기");
+        all.type = "button";
+        all.addEventListener("click", async () => {
+          try {
+            const added = await window.OfficeTodos.addMany(m.actionItems, "meeting", m.title);
+            toast(added.length ? `할 일 ${added.length}건을 담았어요. 오늘 브리핑에서 볼 수 있어요.` : "이미 모두 담겨 있어요.");
+            all.disabled = true;
+          } catch (err) { toast(err.message); }
+        });
+        const actRow = el("div", "reply-actions");
+        actRow.appendChild(all);
+        box.appendChild(actRow);
         root.appendChild(box);
       }
       if (m.events.length) {

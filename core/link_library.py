@@ -378,7 +378,8 @@ class LinkLibrary:
                 "canUndo": bool(data.get("undo"))}
 
     # 추가
-    def add(self, text: str, memo: str = "", category: str = "") -> dict[str, Any]:
+    def add(self, text: str, memo: str = "", category: str = "", hint: dict[str, Any] | None = None) -> dict[str, Any]:
+        """hint: 이미 아는 제목·출처(예: 관심 뉴스 기사). 주어지면 페이지를 다시 읽지 않고 그 정보로 분류한다."""
         urls = extract_urls(text)
         if not urls:
             raise LinkError(400, "링크를 찾지 못했어요. https://로 시작하는 주소를 붙여넣어 주세요.")
@@ -387,6 +388,10 @@ class LinkLibrary:
         category = _clean_label(category, 15)
 
         def grab(url: str):
+            if hint and len(urls) == 1 and _clean_label(hint.get("title"), 200):
+                check_url(url, lambda h: ["93.184.216.34"])  # 페이지를 읽지 않으므로 형식만 검사 (IP 주소 직접 입력은 계속 막음)
+                return url, {"title": _clean_label(hint.get("title"), 200), "description": _clean_label(hint.get("description"), 400),
+                             "site": _clean_label(hint.get("source"), 60), "image": "", "text": "", "finalUrl": url, "kind": "web"}, None, 0
             try:
                 return url, self.fetcher(url), None, 0
             except LinkError as err:

@@ -106,6 +106,12 @@
         box.appendChild(el("h4", "", "오늘 일정"));
         c.events.forEach((ev) => box.appendChild(W().eventRow(ev, () => {})));
       }
+      if ((c.todos || []).length && window.OfficeTodos) {
+        box.appendChild(el("h4", "", "할 일"));
+        const ul = el("ul", "todo-list");
+        c.todos.slice(0, 5).forEach((t) => ul.appendChild(window.OfficeTodos.row(t, { compact: true })));
+        box.appendChild(ul);
+      }
       if ((c.news || []).length) {
         box.appendChild(el("h4", "", "관심 뉴스"));
         c.news.forEach((g) => {
@@ -191,6 +197,18 @@
       sec("핵심 요약", m.summary);
       sec("결정된 사항", m.decisions);
       sec("해야 할 일", m.actionItems.map((a) => `[${a.owner}] ${a.task}${a.due ? ` (${a.due})` : ""}`));
+      if (m.actionItems.length && window.OfficeTodos) {
+        const b = el("button", "mini-btn solid", "할 일 목록에 담기");
+        b.type = "button";
+        b.addEventListener("click", async () => {
+          try {
+            const added = await window.OfficeTodos.addMany(m.actionItems, "meeting", m.title);
+            b.disabled = true;
+            b.textContent = added.length ? `${added.length}건 담음` : "이미 담겨 있음";
+          } catch (err) { toast(err.message); }
+        });
+        box.appendChild(b);
+      }
       if (m.events.length) {
         box.appendChild(el("h4", "", "일정으로 등록할까요?"));
         const list = el("div", "wd-list");
@@ -204,6 +222,17 @@
       c.items.forEach((i) => box.appendChild(window.OfficeLinks.card(i, { compact: true })));
       if (c.more) box.appendChild(el("p", "ai-line", `그 밖에 ${c.more}개는 링크 자료함에서 볼 수 있어요.`));
       document.dispatchEvent(new CustomEvent("officelang:links-changed"));
+      return box;
+    },
+    todos(c) {
+      const box = el("div", "ai-card");
+      const ul = el("ul", "todo-list");
+      (c.items || []).forEach((t) => ul.appendChild(window.OfficeTodos ? window.OfficeTodos.row(t, { compact: true }) : el("li", "", t.text)));
+      box.appendChild(ul);
+      const more = el("button", "mini-btn", "할 일 전체 보기");
+      more.type = "button";
+      more.addEventListener("click", () => go("today"));
+      box.appendChild(more);
       return box;
     },
     report(c) {

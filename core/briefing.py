@@ -44,6 +44,7 @@ class BriefingService:
     def __init__(self, homes_dir: pathlib.Path | str, mails_fn: Callable[[], dict], slack_fn: Callable[[], list[dict]], calendar: Any) -> None:
         self.path = pathlib.Path(homes_dir) / "briefing.json"
         self.news: Any = None  # 관심 뉴스 (server.py에서 연결)
+        self.todos: Any = None  # 할 일 목록 (server.py에서 연결)
         self.mails_fn = mails_fn
         self.slack_fn = slack_fn
         self.calendar = calendar
@@ -164,11 +165,21 @@ class BriefingService:
             except Exception:  # noqa: BLE001  (뉴스가 없어도 브리핑은 계속)
                 news = []
 
+        todos: list[dict[str, Any]] = []
+        if self.todos is not None:
+            try:
+                todos = self.todos.list(now.date())["open"]
+            except Exception:  # noqa: BLE001
+                todos = []
+        due_now = [t for t in todos if t.get("dueState") in ("today", "overdue")]
+
         high = sum(1 for i in items if i["urgency"] == "high")
         parts = [f"어제부터 확인할 연락 {len(items)}건"]
         if high:
             parts.append(f"그중 급한 건 {high}건")
         parts.append(f"오늘 일정 {len(today_events)}건")
+        if todos:
+            parts.append(f"할 일 {len(todos)}건" + (f"(오늘까지 {len(due_now)}건)" if due_now else ""))
         if news:
             parts.append(f"관심 뉴스 {len(news)}개 주제")
         weekday = "월화수목금토일"[now.weekday()]
@@ -183,6 +194,7 @@ class BriefingService:
             "tomorrowEvents": tomorrow_events,
             "suggestedEvents": uniq[:6],
             "news": news,
+            "todos": (due_now + [t for t in todos if t not in due_now])[:6],
             "ack": False,
         }
 

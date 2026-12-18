@@ -40,6 +40,74 @@
     toast(`${FIELD_NAME[target]}에 ${c.name || c.email}님을 넣었어요.`);
   }
 
+  /* ---------- 받는 사람 칸 자동완성: 쉼표 뒤 지금 쓰는 말로 주소록을 찾는다 ---------- */
+  const menu = el("ul", "ct-suggest");
+  menu.setAttribute("role", "listbox");
+  menu.hidden = true;
+  document.body.appendChild(menu);
+  let sugField = null, sugItems = [], sugIndex = 0;
+
+  function currentToken(field) {
+    const v = field.value.slice(0, field.selectionStart ?? field.value.length);
+    return v.split(/[,;]/).pop().trim();
+  }
+  function closeSuggest() { menu.hidden = true; sugItems = []; sugField?.removeAttribute("aria-activedescendant"); }
+  function choose(c) {
+    const field = sugField;
+    const pos = field.selectionStart ?? field.value.length;
+    const before = field.value.slice(0, pos);
+    const after = field.value.slice(pos).replace(/^[^,;]*/, "");
+    const head = before.replace(/[^,;]*$/, "");
+    field.value = `${head}${head ? " " : ""}${c.display}, ${after.replace(/^[,;\s]*/, "")}`.replace(/,\s*$/, ", ");
+    field.focus();
+    closeSuggest();
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function showSuggest(field) {
+    const q = currentToken(field).toLowerCase();
+    if (!q || q.includes("@") && q.endsWith(">")) return closeSuggest();
+    const used = FIELDS.flatMap((f) => emailsIn($(f).value));
+    sugItems = contacts.filter((c) => !used.includes(c.email) &&
+      `${c.name} ${c.title} ${c.email} ${c.org} ${c.roleLabel}`.toLowerCase().includes(q)).slice(0, 6);
+    if (!sugItems.length) return closeSuggest();
+    sugField = field;
+    sugIndex = 0;
+    menu.textContent = "";
+    sugItems.forEach((c, i) => {
+      const li = el("li", `ct-suggest-item${i === 0 ? " active" : ""}`);
+      li.id = `ctSug${i}`;
+      li.setAttribute("role", "option");
+      li.append(el("strong", "", c.name ? `${c.name}${c.title && !c.name.includes(c.title) ? " " + c.title : ""}` : c.email),
+        el("span", "ct-suggest-role", c.roleLabel), el("span", "ct-suggest-mail", c.email));
+      li.addEventListener("mousedown", (e) => { e.preventDefault(); choose(c); });
+      menu.appendChild(li);
+    });
+    const r = field.getBoundingClientRect();
+    Object.assign(menu.style, { left: `${r.left}px`, top: `${r.bottom + 4}px`, width: `${r.width}px` });
+    menu.hidden = false;
+    field.setAttribute("aria-activedescendant", "ctSug0");
+  }
+  function move(d) {
+    sugIndex = (sugIndex + d + sugItems.length) % sugItems.length;
+    [...menu.children].forEach((li, i) => li.classList.toggle("active", i === sugIndex));
+    sugField.setAttribute("aria-activedescendant", `ctSug${sugIndex}`);
+  }
+  FIELDS.forEach((id) => {
+    const f = $(id);
+    f.setAttribute("autocomplete", "off");
+    f.setAttribute("aria-autocomplete", "list");
+    f.addEventListener("input", (e) => { if (e.isTrusted !== false) showSuggest(f); });
+    f.addEventListener("keydown", (e) => {
+      if (menu.hidden) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+      else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); choose(sugItems[sugIndex]); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSuggest(); }
+    });
+    f.addEventListener("blur", () => setTimeout(closeSuggest, 120));
+  });
+  window.addEventListener("scroll", closeSuggest, true);
+
   function render() {
     const box = $("cmContactChips");
     box.textContent = "";

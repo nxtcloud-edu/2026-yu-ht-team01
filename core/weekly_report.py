@@ -44,7 +44,8 @@ def week_of_month(d: dt.date) -> int:
     return (d.day + first.weekday() - 1) // 7 + 1
 
 
-def collect(now: dt.datetime, calendar: Any, meetings: Any, links: Any, sent_fn: Callable[[dt.date], list[dict]] | None) -> dict[str, Any]:
+def collect(now: dt.datetime, calendar: Any, meetings: Any, links: Any, sent_fn: Callable[[dt.date], list[dict]] | None,
+            todos: Any = None) -> dict[str, Any]:
     mon, fri = week_range(now)
     next_mon, next_fri = mon + dt.timedelta(days=7), fri + dt.timedelta(days=7)
     months = sorted({d.strftime("%Y-%m") for d in (mon, fri, next_mon, next_fri)})
@@ -71,7 +72,11 @@ def collect(now: dt.datetime, calendar: Any, meetings: Any, links: Any, sent_fn:
         sent = sent_fn(mon) if sent_fn else []
     except Exception:  # noqa: BLE001
         sent = []
-    return {"mon": mon, "fri": fri, "now": now, "events": sorted(this_week, key=lambda e: (e["date"], e.get("start", ""))),
+    try:
+        tw = todos.week(mon) if todos else {"done": [], "open": []}
+    except Exception:  # noqa: BLE001
+        tw = {"done": [], "open": []}
+    return {"todoDone": tw["done"][:8], "todoOpen": tw["open"][:8], "mon": mon, "fri": fri, "now": now, "events": sorted(this_week, key=lambda e: (e["date"], e.get("start", ""))),
             "next": sorted(next_week, key=lambda e: (e["date"], e.get("start", ""))), "meetings": mtgs, "links": saved[:6], "sent": sent[:12]}
 
 
@@ -94,6 +99,12 @@ def _facts_text(c: dict[str, Any]) -> str:
     if c["links"]:
         lines.append("[이번 주 모은 자료]")
         lines += [f"- [{i.get('category', '')}] {i.get('title', '')}" for i in c["links"]]
+    if c["todoDone"]:
+        lines.append("[이번 주 끝낸 할 일]")
+        lines += [f"- {t['text']}" for t in c["todoDone"]]
+    if c["todoOpen"]:
+        lines.append("[남은 할 일]")
+        lines += [f"- {t['text']}" + (f" (마감 {t['due'] or t['dueDate']})" if (t.get('due') or t.get('dueDate')) else "") for t in c["todoOpen"]]
     if c["next"]:
         lines.append("[다음 주 일정]")
         lines += [f"- {_md(e['date'])} {e.get('start') or ''} {e['title']}" for e in c["next"]]
@@ -110,6 +121,10 @@ def _rule_sections(c: dict[str, Any]) -> dict[str, list[str]]:
             nxt.append(f"{a.get('task', '')}" + (f" ({a['due']})" if a.get("due") else ""))
     for e in c["events"]:
         (done if e["date"] <= today else doing).append(f"{e['title']} ({_md(e['date'])})" + ("" if e["date"] <= today else " 예정"))
+    for t in c["todoDone"][:4]:
+        done.append(f"{t['text']} 완료")
+    for t in c["todoOpen"][:4]:
+        doing.append(f"{t['text']}" + (f" (마감 {t['due'] or t['dueDate']})" if (t.get('due') or t.get('dueDate')) else ""))
     for s in c["sent"][:4]:
         done.append(f"메일 발송: {s.get('subject', '')}")
     if c["links"]:
@@ -120,8 +135,8 @@ def _rule_sections(c: dict[str, Any]) -> dict[str, list[str]]:
 
 
 def build(now: dt.datetime, calendar: Any, meetings: Any, links: Any, sent_fn: Callable | None,
-          provider: Any, author: str = "") -> dict[str, Any]:
-    c = collect(now, calendar, meetings, links, sent_fn)
+          provider: Any, author: str = "", todos: Any = None) -> dict[str, Any]:
+    c = collect(now, calendar, meetings, links, sent_fn, todos)
     sections, used_ai = None, False
     if provider is not None:
         try:
@@ -147,4 +162,5 @@ def build(now: dt.datetime, calendar: Any, meetings: Any, links: Any, sent_fn: C
     parts.append("검토 부탁드립니다. 감사합니다.")
     return {"subject": subject, "body": "\n".join(parts), "sections": sections, "usedAI": used_ai,
             "counts": {"events": len(c["events"]), "meetings": len(c["meetings"]), "sent": len(c["sent"]),
+                       "todos": len(c["todoDone"]) + len(c["todoOpen"]),
                        "links": len(c["links"]), "next": len(c["next"])}}

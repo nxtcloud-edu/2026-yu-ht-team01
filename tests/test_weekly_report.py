@@ -56,7 +56,7 @@ class WeeklyTests(unittest.TestCase):
         self.assertIn("시안 3종 제출", body)      # 회의 할 일 → 차주 계획
         self.assertNotIn("지난달 일정", body)
         self.assertNotIn("지난주 회의", body)
-        self.assertEqual(r["counts"], {"events": 2, "meetings": 1, "sent": 1, "links": 1, "next": 1})
+        self.assertEqual(r["counts"], {"events": 2, "meetings": 1, "sent": 1, "todos": 0, "links": 1, "next": 1})
 
     def test_ai_report_is_validated(self):
         ai = AI({"done": ["거래처 미팅 진행 (12/15)\n추가", 5, "x" * 200], "doing": [], "next": ["시안 발표 준비 (12/22)"]})

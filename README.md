@@ -74,13 +74,14 @@ python3 -m venv .venv-stt
 |---|---|---|
 | **AI 비서** | 키로 | 말을 15가지 도구(일정 추가·조회, 브리핑, 속뜻 해독, 답장 검수, 메일 답장 초안, 회의 요약, 드라이브 정리, 링크 저장·검색, 사전, 화면 열기, 낮·밤 테마 등) 중 하나로 연결해 실행 |
 | **하루 관리** | 오늘 브리핑 | 매일 08:30(변경 가능)에 어제부터 온 메일·슬랙과 오늘 일정을 모아 알림 |
+| | 할 일 | 회의 요약의 "해야 할 일", 키로에게 시킨 일("○○ 할 일에 추가해줘"), 직접 적은 일을 한곳에. 마감 지남·오늘까지 표시, 아침 브리핑·주간 보고에 반영 |
 | | 주간 보고 초안 | 이번 주 일정·회의·보낸 메일 제목·모은 자료로 "금주 실적 / 진행 중·이슈 / 차주 계획" 개조식 초안, 메일로 바로 보내기 |
-| | 관심 뉴스 | 직접 등록한 관심사와 링크 자료함에서 저절로 뽑은 관심사로 최신 뉴스를 모으고, 관심사마다 한 줄 흐름 요약. 제목을 누르면 기사 원문으로 이동 (Google 뉴스 RSS) |
+| | 관심 뉴스 | 직접 등록한 관심사와 링크 자료함에서 저절로 뽑은 관심사로 최신 뉴스를 모으고, 관심사마다 한 줄 흐름 요약. 제목을 누르면 기사 원문으로 이동, "자료함에 저장" (Google 뉴스 RSS) |
 | | 캘린더 | 대화·메일 속 날짜·시간을 찾아 일정 후보로 제안. Google 캘린더 일정을 함께 보고(읽기 전용), 앱에서 만든 일정은 Google 캘린더에도 추가 |
 | | 회의 녹음·요약 | 실시간 받아쓰기 또는 녹음 파일 변환 → 요약·결정사항·할 일·일정·확인 메시지 |
 | **메일·메시지** | 답장 코치 | 속뜻·긴급도 해독과 톤별 답장 3종, 지뢰 표현 25종 밑줄·안전 점수(예: 8점 → 99점)·Diff 교정 |
 | | 받은 메일 | 메일을 읽고 드라이브 문서·이전 메일·캘린더를 찾아 근거 있는 초안 작성. 광고·자동 메일 자동 숨김 |
-| | 주소록 | 내 Gmail 헤더(보낸·받은 사람)만 분석해 자주 주고받는 사람을 자동 등록, AI가 관계·직함 추정. 직접 추가·수정, 눌러서 받는 사람 칸에 넣기 |
+| | 주소록 | 내 Gmail 헤더(보낸·받은 사람)만 분석해 자주 주고받는 사람을 자동 등록, AI가 관계·직함 추정. 직접 추가·수정, 눌러서 받는 사람 칸에 넣기, 받는 사람 칸 자동완성. 받은 메일의 관계 판단에도 사용 |
 | | 새 메일 쓰기 | 받는 사람·참조·숨은참조 배치, 상급자 순서, 제목 말머리(AI 제목 제안), 첨부 누락, 서명 점검. 파일 첨부 발송 |
 | | 슬랙 | 채널 읽기, 답장 검수 후 보내기 |
 | **자료** | 드라이브 | 문서 검색·미리보기, AI 폴더 정리(확인 후 적용, 삭제 없음, 되돌리기) |
@@ -124,7 +125,7 @@ officelang/
 ├── electron/              데스크톱 앱 (창·트레이·단축키·알림·바탕화면 캐릭터)
 ├── static/                앱 화면(index.html), 소개 페이지, CSS, JS, 캐릭터 애니메이션
 ├── docs/                  기획서, 설계서, 연동·디자인 가이드, 보고서 PDF
-└── tests/                 자동 테스트 (164개)
+└── tests/                 자동 테스트 (170개)
 ```
 
 ---
@@ -136,7 +137,7 @@ officelang/
 | 분류 | 경로 |
 |---|---|
 | 상태 | `GET /api/health`, `GET /api/features`, `GET /api/presets`, `GET /api/stt/status` |
-| 주소록·관심 뉴스 | `GET·POST /api/contacts`, `POST /api/contacts/analyze`, `DELETE /api/contacts/{email}`, `GET /api/news`, `POST /api/news/refresh`, `POST·DELETE /api/news/interests` |
+| 할 일·주소록·관심 뉴스 | `GET·POST /api/todos`, `POST /api/todos/update`, `DELETE /api/todos/{id}`, `GET·POST /api/contacts`, `POST /api/contacts/analyze`, `DELETE /api/contacts/{email}`, `GET /api/news`, `POST /api/news/refresh`, `POST·DELETE /api/news/interests` |
 | AI 비서 | `POST /api/assistant`, `GET·DELETE /api/chats`, `GET·DELETE /api/chats/{id}` |
 | 해독·검수 | `POST /api/decode`, `POST /api/check-draft`, `POST /api/scan`, `POST /api/convert-channel`, `GET /api/glossary` |
 | 메일 | `GET /api/mail/list`, `POST /api/mail/draft`, `POST /api/mail/rules`, `POST /api/mail/send`, `POST /api/mail/read`, `POST /api/mail-coach` |
@@ -155,4 +156,4 @@ officelang/
 python3 -m unittest discover -s tests
 ```
 
-단위·API·통합 테스트 164개입니다. 기획서의 메일 쓰기 예시 3건, AI 출력 검증, 광고 분류, 자료 검색 관련성, 캘린더 합치기, 브리핑 스케줄, 녹음 변환 작업 흐름을 포함합니다.
+단위·API·통합 테스트 170개입니다. 기획서의 메일 쓰기 예시 3건, AI 출력 검증, 광고 분류, 자료 검색 관련성, 캘린더 합치기, 브리핑 스케줄, 녹음 변환 작업 흐름을 포함합니다.

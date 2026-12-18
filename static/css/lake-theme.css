@@ -460,3 +460,41 @@ body .topbar #demoModeBtn.is-on { background: #efb757; border-color: #c98f2b; co
 .ai-report-subject { font: 700 15px var(--pixel); color: var(--lake-ink) }
 .ai-report-body { width: 100%; font: inherit; font-size: 14px; line-height: 1.75; padding: 12px 14px; border: 1.5px solid #cfe0e8; border-radius: 12px; background: #fbfdfe; resize: vertical }
 [data-theme=dark] .ai-report-body { background: #16223a; border-color: #34476b; color: var(--text) }
+.ct-suggest { position: fixed; z-index: 60; margin: 0; padding: 5px; list-style: none; background: #fff; border: 1.5px solid #cfe0e8; border-radius: 12px; box-shadow: 0 3px 0 #0b405a1f, 0 14px 30px #0030441f }
+.ct-suggest[hidden] { display: none }
+.ct-suggest-item { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 8px; cursor: pointer }
+.ct-suggest-item.active, .ct-suggest-item:hover { background: color-mix(in srgb, var(--accent) 10%, white) }
+.ct-suggest-item strong { font: 700 13.5px var(--pixel); color: var(--lake-ink) }
+.ct-suggest-role { font: 700 11px var(--pixel); color: #557083; background: #eef4f7; padding: 1px 6px; border-radius: 6px }
+.ct-suggest-mail { margin-left: auto; font-size: 12px; color: var(--text-muted) }
+[data-theme=dark] .ct-suggest { background: #1d2c48; border-color: #34476b }
+[data-theme=dark] .ct-suggest-item.active, [data-theme=dark] .ct-suggest-item:hover { background: #24365a }
+[data-theme=dark] .ct-suggest-item strong { color: var(--text) }
+.news-acts { display: grid; gap: 5px; flex: none }
+.news-save { font-size: 11.5px !important; padding: 4px 9px !important }
+
+/* ---------- 할 일 ---------- */
+.todo-panel { display: grid; gap: 10px }
+.todo-count { font: 700 12px var(--pixel); color: var(--text-muted) }
+.todo-count.warn { color: #c8384b }
+.todo-add { display: grid; grid-template-columns: 1fr 140px auto; gap: 6px }
+.todo-add input { min-height: 36px; padding: 6px 10px; font: inherit; font-size: 14px }
+.todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.todo-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1.5px solid #d3e3ea; border-radius: 12px; background: #fff; box-shadow: 0 2px 0 #0b405a14 }
+.todo-item input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex: none; cursor: pointer }
+.todo-main { flex: 1; min-width: 0; display: grid; gap: 3px }
+.todo-text { font-size: 14px; color: var(--text); line-height: 1.45; overflow-wrap: anywhere }
+.todo-meta { display: flex; gap: 6px; flex-wrap: wrap }
+.todo-due, .todo-src { font: 700 11px var(--pixel); padding: 1px 6px; border-radius: 6px; background: #eef4f7; color: #557083 }
+.due-today .todo-due { background: #fdf4e3; color: #9a5d0f }
+.due-overdue { border-color: #f1c9cf }
+.due-overdue .todo-due { background: #fdeef0; color: #b0303f }
+.is-done .todo-text { text-decoration: line-through; color: var(--text-muted) }
+.todo-del { all: unset; cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: #8aa0b0 }
+.todo-del:hover { background: #fdeef0; color: #c8384b }
+.todo-del:focus-visible { outline: 3px solid #efb757 }
+.todo-empty { font-size: 13px; color: var(--text-muted); padding: 6px 2px }
+.todo-done-box summary { cursor: pointer; font: 700 12.5px var(--pixel); color: var(--text-muted) }
+.todo-done-box .todo-list { margin-top: 8px }
+.todo-pick { margin-left: auto; font-size: 11.5px !important; padding: 3px 8px !important; min-height: 0 !important }
+[data-theme=dark] .todo-item { background: #1d2c48; border-color: #34476b }

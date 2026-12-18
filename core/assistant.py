@@ -79,7 +79,7 @@ FEATURES = [
 
 TOOLS = (
     "add_event", "list_schedule", "briefing", "decode_message", "check_draft", "draft_reply",
-    "summarize_meeting", "organize_drive", "save_links", "list_links", "glossary", "open_view", "set_theme", "weekly_report", "help", "chat",
+    "summarize_meeting", "organize_drive", "save_links", "list_links", "glossary", "open_view", "set_theme", "weekly_report", "add_todo", "list_todos", "help", "chat",
 )
 
 SYSTEM_PROMPT = """당신은 신입사원의 업무 비서 '카에루'입니다. 사용자의 말을 읽고 알맞은 도구 하나를 골라 JSON 객체 하나만 출력하세요.
@@ -98,6 +98,8 @@ SYSTEM_PROMPT = """당신은 신입사원의 업무 비서 '카에루'입니다.
 - list_links: 저장해 둔 링크 찾기·보기. args={"query":"검색어(없으면 '')","category":"카테고리(없으면 '')"}
 - glossary: 회사어 뜻 검색. args={"query":"표현"}
 - open_view: 화면 열기("캘린더 켜줘", "새 창으로 메일 열어줘" 등). 새 창/따로 창을 원하면 args에 "window":true. args={"view":"today|coach|meeting|calendar|compose|glossary|slack|mail|drive|links|integrations|notes"}
+- add_todo: 할 일 목록에 추가. args={"items":[{"text":"할 일","due":"마감(예: 12/19, 금요일, 없으면 '')"}]}
+- list_todos: 남은 할 일 보기. args={}
 - weekly_report: 이번 주 주간 업무 보고 초안 쓰기(금주 실적·이슈·차주 계획). args={}
 - set_theme: 낮/밤(라이트/다크) 화면 테마 바꾸기. args={"theme":"dark|light"}
 - help: 무엇을 할 수 있는지, 기능·사용법 안내 요청. args={}
@@ -215,6 +217,17 @@ class Assistant:
                 if re.search(pat, text):
                     return {"tool": "open_view", "args": {"view": view}}
         has_cue = bool(re.search(r"오늘|내일|모레|[월화수목금토일]요일|\d+\s*시|\d+월\s*\d+일|다음\s*주", text))
+        if re.search(r"할\s*일\s*(?:목록|리스트)|투두|to-?do|남은\s*할\s*일|할\s*일\s*(?:뭐\s*남|보여)", text, re.I) and not re.search(r"추가|넣어|등록|담아", text):
+            return {"tool": "list_todos", "args": {}}
+        if re.search(r"할\s*일(?:에|로|\s*목록에)?\s*(?:추가|넣어|등록|담아)|투두(?:에)?\s*(?:추가|넣어)", text, re.I):
+            task = re.sub(r"(?:을|를)?\s*(?:내\s*)?할\s*일(?:\s*목록)?(?:에|로)?\s*(?:추가|넣어|등록|담아)\s*(?:해\s*)?(?:줘|주세요|줄래)?[.!]?", "", text)
+            task = re.sub(r"투두(?:에)?\s*(?:추가|넣어)\s*(?:줘)?", "", task).strip(" ,.")
+            d, word = parse_date(task, now.date())
+            due = word if d else ""
+            if re.search(r"(?:까지)", task):
+                m = re.search(r"(\S+)\s*까지", task)
+                due = m.group(1) if m and not due else due
+            return {"tool": "add_todo", "args": {"items": [{"text": task, "due": due}]}}
         if re.search(r"주간\s*(?:업무\s*)?보고|위클리|이번\s*주\s*(?:한\s*일|업무)\s*(?:정리|보고)", text):
             return {"tool": "weekly_report", "args": {}}
         if re.search(r"다크|라이트|밤\s*모드|낮\s*모드|어둡게|밝게", text) and len(text) < 40 and not body:
@@ -300,7 +313,7 @@ class Assistant:
         self.briefing.ack(b["id"])
         top = b["items"][:5]
         return {"reply": f"{b['greeting']} {b['summary']}",
-                "cards": [{"type": "briefing", "items": top, "events": b["todayEvents"], "suggested": b["suggestedEvents"], "news": b.get("news", [])}]}
+                "cards": [{"type": "briefing", "items": top, "events": b["todayEvents"], "suggested": b["suggestedEvents"], "news": b.get("news", []), "todos": b.get("todos", [])}]}
 
     def _t_decode_message(self, args, original, ui, now):
         text = str(args.get("text") or _payload_text(original) or original).strip()
@@ -429,6 +442,38 @@ class Assistant:
         return {"reply": f"사전에서 {len(items)}개를 찾았어요.", "cards": [{"type": "glossary", "items": items}]}
 
     weekly_fn: Callable[[dt.datetime], dict] | None = None  # server.py에서 연결
+    todos: Any = None  # 할 일 목록 (server.py에서 연결)
+
+    def _t_add_todo(self, args, original, ui, now):
+        if self.todos is None:
+            return {"reply": "할 일 목록을 쓸 수 없어요.", "cards": []}
+        items = [i for i in (args.get("items") or []) if isinstance(i, dict) and str(i.get("text") or "").strip()][:10]
+        if not items:
+            return {"reply": "어떤 일을 적을까요? “금요일까지 시안 제출 할 일에 추가해줘”처럼 말해 주세요.", "cards": []}
+        added = self.todos.add_many(items, "assistant")
+        listing = self.todos.list(now.date())
+        if not added:
+            return {"reply": "이미 할 일 목록에 있는 일이에요.", "cards": [{"type": "todos", "items": listing["open"][:8], "counts": listing["counts"]}]}
+        first = added[0]
+        when = f" (마감 {first['due'] or first['dueDate']})" if (first.get("due") or first.get("dueDate")) else ""
+        more = f" 외 {len(added) - 1}건" if len(added) > 1 else ""
+        return {"reply": f"할 일에 담았어요: {first['text']}{when}{more}",
+                "cards": [{"type": "todos", "items": listing["open"][:8], "counts": listing["counts"]}]}
+
+    def _t_list_todos(self, args, original, ui, now):
+        if self.todos is None:
+            return {"reply": "할 일 목록을 쓸 수 없어요.", "cards": []}
+        listing = self.todos.list(now.date())
+        c = listing["counts"]
+        if not c["open"]:
+            return {"reply": "남은 할 일이 없어요. 회의 요약의 '해야 할 일'을 담거나 “○○ 할 일에 추가해줘”라고 말해 보세요.", "cards": []}
+        extra = []
+        if c["overdue"]:
+            extra.append(f"마감 지난 일 {c['overdue']}건")
+        if c["today"]:
+            extra.append(f"오늘 마감 {c['today']}건")
+        return {"reply": f"남은 할 일이 {c['open']}건이에요." + (f" ({', '.join(extra)})" if extra else ""),
+                "cards": [{"type": "todos", "items": listing["open"][:10], "counts": c}]}
 
     def _t_weekly_report(self, args, original, ui, now):
         if self.weekly_fn is None:

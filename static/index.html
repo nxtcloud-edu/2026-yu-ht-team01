@@ -208,6 +208,22 @@
           </section>
 
           <div class="today-side">
+            <section id="todoPanel" class="panel todo-panel" aria-labelledby="todoTitle">
+              <div class="wd-head">
+                <h2 id="todoTitle">할 일</h2>
+                <span id="todoCount" class="todo-count"></span>
+              </div>
+              <form id="todoAddForm" class="todo-add" autocomplete="off">
+                <input id="todoText" type="text" maxlength="120" placeholder="할 일 (예: 시안 3종 제출)" aria-label="할 일" />
+                <input id="todoDue" type="date" aria-label="마감일 (선택)" />
+                <button type="submit" class="mini-btn solid">추가</button>
+              </form>
+              <ul id="todoList" class="todo-list"></ul>
+              <details id="todoDoneBox" class="todo-done-box" hidden>
+                <summary id="todoDoneSummary">끝낸 일</summary>
+                <ul id="todoDoneList" class="todo-list done"></ul>
+              </details>
+            </section>
             <section class="panel">
               <div class="wd-head">
                 <h2>오늘 일정</h2>
@@ -862,6 +878,7 @@
     <script src="/static/js/contacts.js"></script>
     <script src="/static/js/news.js"></script>
     <script src="/static/js/demo-mode.js"></script>
+    <script src="/static/js/todos.js"></script>
     <script src="/static/js/assistant.js"></script>
     <script src="/static/js/pet.js"></script>
     <script src="/static/js/companion.js"></script>

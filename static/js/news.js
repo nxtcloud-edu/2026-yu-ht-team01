@@ -70,7 +70,27 @@
         more.type = "button";
         more.title = "원문 사이트에서 기사 전체를 봐요";
         more.addEventListener("click", () => openUrl(n.url));
-        li.append(main, more);
+        const save = el("button", "mini-btn news-save", "자료함에 저장");
+        save.type = "button";
+        save.title = "링크 자료함에 담아 두면 관심사를 더 정확히 골라요";
+        save.addEventListener("click", async () => {
+          save.disabled = true;
+          save.textContent = "저장 중...";
+          try {
+            const r = await OfficeAPI.linksAdd({ text: n.url, memo: `관심 뉴스 · ${g.interest}`,
+              hint: { title: n.title, source: n.source, description: g.summary || "" } });
+            const item = r.added?.[0];
+            save.textContent = "저장됨";
+            toast(item ? `‘${item.category}’에 저장했어요.` : "저장했어요.");
+          } catch (err) {
+            save.disabled = false;
+            save.textContent = "자료함에 저장";
+            toast(err.message);
+          }
+        });
+        const acts = el("div", "news-acts");
+        acts.append(more, save);
+        li.append(main, acts);
         list.appendChild(li);
       });
       sec.appendChild(list);
