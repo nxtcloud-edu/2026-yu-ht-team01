@@ -105,6 +105,24 @@
         box.appendChild(el("h4", "", "오늘 일정"));
         c.events.forEach((ev) => box.appendChild(W().eventRow(ev, () => {})));
       }
+      if ((c.news || []).length) {
+        box.appendChild(el("h4", "", "관심 뉴스"));
+        c.news.forEach((g) => {
+          const row = el("div", "ai-news");
+          row.appendChild(el("strong", "", g.interest));
+          if (g.summary) row.appendChild(el("p", "ai-line", g.summary));
+          (g.items || []).slice(0, 2).forEach((n) => {
+            const a = el("button", "ai-news-link", `${n.title}${n.source ? ` · ${n.source}` : ""}`);
+            a.type = "button";
+            a.addEventListener("click", () => {
+              if (window.officeDesktop?.openExternal) window.officeDesktop.openExternal(n.url);
+              else window.open(n.url, "_blank", "noopener");
+            });
+            row.appendChild(a);
+          });
+          box.appendChild(row);
+        });
+      }
       return box;
     },
     decode(c, say) {

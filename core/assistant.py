@@ -47,7 +47,7 @@ FEATURES_GROUPS = [
 FEATURES = [
     # 하루 관리
     {"id": "briefing", "group": "day", "view": "today", "title": "오늘 브리핑",
-     "desc": "어제부터 온 메일·슬랙과 오늘 일정을 모아 보여 줘요. 매일 아침 8시 30분에 알려 줘요.", "example": "오늘 뭐 해야 해?"},
+     "desc": "어제부터 온 메일·슬랙, 오늘 일정, 내 관심사 뉴스를 모아 보여 줘요. 매일 아침 8시 30분에 알려 줘요.", "example": "오늘 뭐 해야 해?"},
     {"id": "calendar", "group": "day", "view": "calendar", "title": "캘린더",
      "desc": "대화나 메일 속 날짜·시간을 찾아 일정으로 등록해 줘요. 직접 추가도 돼요.", "example": "내일 오후 3시에 주간 회의 잡아줘"},
     {"id": "meeting", "group": "day", "view": "meeting", "title": "회의 녹음",
@@ -59,7 +59,7 @@ FEATURES = [
      "desc": "받은 메시지의 속뜻과 급한 정도를 풀어 주고, 내가 쓴 답장에서 위험한 표현을 찾아 고쳐 줘요.",
      "example": "이 메시지 무슨 뜻이야: 아 네, 확인했습니다."},
     {"id": "compose", "group": "comm", "view": "compose", "title": "새 메일 쓰기",
-     "desc": "받는 사람·참조·숨은참조 배치, 제목 말머리, 첨부 빠뜨림을 보내기 전에 점검해 줘요.", "example": "새 메일 쓰기 열어줘"},
+     "desc": "내 메일을 분석해 자주 보내는 사람을 등록해 두고, 받는 사람·참조 배치와 말머리·첨부 빠뜨림을 보내기 전에 점검해 줘요.", "example": "새 메일 쓰기 열어줘"},
     {"id": "slack", "group": "comm", "view": "slack", "title": "슬랙",
      "desc": "채널 메시지를 읽고 답장을 검수한 뒤 보낼 수 있어요.", "example": "슬랙 열어줘"},
     # 자료
@@ -297,7 +297,7 @@ class Assistant:
         self.briefing.ack(b["id"])
         top = b["items"][:5]
         return {"reply": f"{b['greeting']} {b['summary']}",
-                "cards": [{"type": "briefing", "items": top, "events": b["todayEvents"], "suggested": b["suggestedEvents"]}]}
+                "cards": [{"type": "briefing", "items": top, "events": b["todayEvents"], "suggested": b["suggestedEvents"], "news": b.get("news", [])}]}
 
     def _t_decode_message(self, args, original, ui, now):
         text = str(args.get("text") or _payload_text(original) or original).strip()

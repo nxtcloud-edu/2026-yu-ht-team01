@@ -222,6 +222,24 @@
             </section>
           </div>
         </div>
+
+        <section id="newsPanel" class="panel news-panel" aria-labelledby="newsTitle">
+          <div class="wd-head">
+            <div>
+              <h2 id="newsTitle">관심 뉴스</h2>
+              <p id="newsInfo" class="news-sub">관심사를 등록하거나 링크 자료함에 링크를 모아 두면, 아침 브리핑 때 관련 뉴스를 모아 짧게 정리해 드려요.</p>
+            </div>
+            <button id="newsRefreshBtn" type="button" class="mini-btn">새 뉴스 받기</button>
+          </div>
+          <div class="news-interests">
+            <div id="newsChips" class="news-chips"></div>
+            <form id="newsAddForm" class="news-add" autocomplete="off">
+              <input id="newsAddInput" type="text" maxlength="20" placeholder="관심사 추가 (예: 생성형 AI)" aria-label="관심사 추가" />
+              <button type="submit" class="mini-btn solid">추가</button>
+            </form>
+          </div>
+          <div id="newsGroups" class="news-groups"></div>
+        </section>
       </div>
 
       <!-- VIEW: 회의 녹음 -->
@@ -328,6 +346,39 @@
           <h1>새 메일 쓰기 코치</h1>
           <p>받는 사람·참조·숨은참조 배치, 제목 말머리, 첨부 누락을 보내기 전에 점검해 드려요.</p>
         </section>
+        <section id="cmContacts" class="panel contacts-panel" aria-labelledby="cmContactsTitle">
+          <div class="contacts-head">
+            <div>
+              <h3 id="cmContactsTitle">자주 보내는 사람</h3>
+              <p id="cmContactsInfo" class="contacts-sub">받는 사람·참조·숨은참조 칸을 먼저 누르고 사람을 누르면 그 칸에 들어가요.</p>
+            </div>
+            <div class="contacts-actions">
+              <button id="cmAnalyzeBtn" type="button" class="mini-btn solid">내 메일 분석해서 자동 등록</button>
+              <button id="cmAddContactBtn" type="button" class="mini-btn">직접 추가</button>
+            </div>
+          </div>
+          <div id="cmContactChips" class="contact-chips" aria-live="polite"></div>
+          <form id="cmContactForm" class="contact-form hidden" autocomplete="off">
+            <input type="hidden" id="ctOriginal" />
+            <input id="ctName" type="text" maxlength="30" placeholder="이름 (예: 김민수)" aria-label="이름" />
+            <input id="ctTitle" type="text" maxlength="20" placeholder="직함 (예: 팀장)" aria-label="직함" />
+            <input id="ctEmail" type="email" maxlength="120" placeholder="메일 주소" aria-label="메일 주소" required />
+            <select id="ctRole" aria-label="나와의 관계">
+              <option value="boss">팀장·임원</option>
+              <option value="senior">사수·선임</option>
+              <option value="peer">동료</option>
+              <option value="client">거래처</option>
+              <option value="other">기타</option>
+            </select>
+            <input id="ctOrg" type="text" maxlength="30" placeholder="회사·팀 (선택)" aria-label="회사나 팀" />
+            <label class="ct-pin"><input id="ctPinned" type="checkbox" /> 맨 앞에 고정</label>
+            <div class="ct-buttons">
+              <button type="submit" class="mini-btn solid">저장</button>
+              <button id="ctCancel" type="button" class="mini-btn">취소</button>
+              <button id="ctDelete" type="button" class="mini-btn danger hidden">삭제</button>
+            </div>
+          </form>
+        </section>
         <div class="compose-grid">
           <section class="panel">
             <div class="compose-field"><label for="cmTo">받는 사람 (To)</label><input id="cmTo" class="wd-input" type="text" placeholder="실제로 답하거나 처리할 담당자" /></div>
@@ -335,7 +386,7 @@
             <div class="compose-field"><label for="cmBcc">숨은참조 (BCC)</label><input id="cmBcc" class="wd-input" type="text" placeholder="서로 주소가 보이면 안 되는 외부 수신자" /></div>
             <details class="advanced-box">
               <summary>더 정확하게 점검하기 (선택)</summary>
-              <div class="compose-field"><label for="cmBosses">내 상사·팀장 주소</label><input id="cmBosses" class="wd-input" type="text" placeholder="a@company.co.kr, b@company.co.kr" /></div>
+              <div class="compose-field"><label for="cmBosses">내 상사·팀장 주소</label><input id="cmBosses" class="wd-input" type="text" placeholder="비워 두면 주소록의 팀장·임원을 써요" /></div>
               <div class="compose-field"><label for="cmDomain">우리 회사 도메인</label><input id="cmDomain" class="wd-input" type="text" placeholder="company.co.kr" /></div>
               <div class="compose-field">
                 <label>내 서명 (메일 끝에 자동으로 붙어요)</label>
@@ -799,6 +850,8 @@
     <script src="/static/js/integrations.js"></script>
     <script src="/static/js/workday.js"></script>
     <script src="/static/js/links.js"></script>
+    <script src="/static/js/contacts.js"></script>
+    <script src="/static/js/news.js"></script>
     <script src="/static/js/assistant.js"></script>
     <script src="/static/js/pet.js"></script>
     <script src="/static/js/companion.js"></script>

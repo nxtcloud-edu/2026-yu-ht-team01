@@ -43,6 +43,7 @@ def _is_recent(received: str, since: dt.datetime) -> bool:
 class BriefingService:
     def __init__(self, homes_dir: pathlib.Path | str, mails_fn: Callable[[], dict], slack_fn: Callable[[], list[dict]], calendar: Any) -> None:
         self.path = pathlib.Path(homes_dir) / "briefing.json"
+        self.news: Any = None  # 관심 뉴스 (server.py에서 연결)
         self.mails_fn = mails_fn
         self.slack_fn = slack_fn
         self.calendar = calendar
@@ -156,11 +157,20 @@ class BriefingService:
             keys.add(k)
             uniq.append(e)
 
+        news = []
+        if self.news is not None:
+            try:
+                news = self.news.for_briefing()
+            except Exception:  # noqa: BLE001  (뉴스가 없어도 브리핑은 계속)
+                news = []
+
         high = sum(1 for i in items if i["urgency"] == "high")
         parts = [f"어제부터 확인할 연락 {len(items)}건"]
         if high:
             parts.append(f"그중 급한 건 {high}건")
         parts.append(f"오늘 일정 {len(today_events)}건")
+        if news:
+            parts.append(f"관심 뉴스 {len(news)}개 주제")
         weekday = "월화수목금토일"[now.weekday()]
         return {
             "id": uuid.uuid4().hex[:10],
@@ -172,6 +182,7 @@ class BriefingService:
             "todayEvents": today_events,
             "tomorrowEvents": tomorrow_events,
             "suggestedEvents": uniq[:6],
+            "news": news,
             "ack": False,
         }
 
@@ -190,6 +201,11 @@ class BriefingService:
         return data
 
     def generate(self, now: dt.datetime | None = None) -> dict[str, Any]:
+        if self.news is not None:  # 아침 브리핑 때 관심 뉴스를 새로 받아 둔다 (3시간 안이면 저장된 것)
+            try:
+                self.news.refresh()
+            except Exception:  # noqa: BLE001
+                pass
         briefing = self.build(now)
         with self.lock:
             data = self._load()

@@ -747,6 +747,44 @@ class GoogleService:
             )
         return found
 
+    def mail_headers(self, sent: int = 150, received: int = 100) -> list[dict[str, str]]:
+        """주소록 분석용: 최근 메일의 보낸 사람·받는 사람·참조 헤더만 읽는다 (본문은 읽지 않음)."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        token, _ = self._access_token()
+        headers = {"Authorization": f"Bearer {token}"}
+
+        def ids(q: str, n: int) -> list[str]:
+            out, page = [], ""
+            while len(out) < n:
+                params = {"q": q, "maxResults": min(100, n - len(out))}
+                if page:
+                    params["pageToken"] = page
+                res = self.http_json(f"{GMAIL_BASE}/messages?" + urllib.parse.urlencode(params), headers=headers)
+                out += [m["id"] for m in res.get("messages") or []]
+                page = res.get("nextPageToken") or ""
+                if not page:
+                    break
+            return out[:n]
+
+        jobs = [(i, "sent") for i in ids("in:sent newer_than:1y", sent)]
+        jobs += [(i, "received") for i in ids("in:inbox newer_than:1y -category:promotions -category:social", received)]
+
+        def head(job: tuple[str, str]) -> dict[str, str] | None:
+            mid, direction = job
+            try:
+                msg = self.http_json(
+                    f"{GMAIL_BASE}/messages/{mid}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc",
+                    headers=headers)
+            except GoogleError:
+                return None
+            h = _headers_of(msg)
+            return {"dir": direction, "from": _decode_mime_header(h.get("from", "")),
+                    "to": _decode_mime_header(h.get("to", "")), "cc": _decode_mime_header(h.get("cc", ""))}
+
+        with ThreadPoolExecutor(max_workers=4) as pool:  # Gmail 사용량 한도를 넘지 않도록 4개씩
+            return [r for r in pool.map(head, jobs) if r]
+
     def mark_mail_read(self, thread_id: str) -> dict[str, Any]:
         if thread_id.startswith("demo-"):
             for m in self._demo_mails:

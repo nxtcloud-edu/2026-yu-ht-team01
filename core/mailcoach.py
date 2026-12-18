@@ -76,7 +76,12 @@ def call_name(r: dict[str, str]) -> str:
     name = re.sub(r"\([^)]*\)", "", r.get("name") or "").strip()
     if not name:
         return f"{r['email'].split('@')[0]}님"
-    name = name.split(" ")[0]
+    parts = name.split()
+    # 주소록 형식 '김민수 팀장' → '김민수 팀장님' (직함은 살린다)
+    if len(parts) >= 2 and re.fullmatch(r"(대표|사장|이사|상무|전무|본부장|실장|부장|팀장|센터장|원장|차장|과장|대리|선임|책임|수석|매니저|주임|사원|연구원)님?", parts[1]):
+        name = f"{parts[0]} {parts[1]}"
+    else:
+        name = parts[0]
     return name if name.endswith("님") else f"{name}님"
 
 

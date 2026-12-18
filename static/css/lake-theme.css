@@ -319,3 +319,80 @@ body .topbar #compactBtn kbd { font: 700 10.5px var(--pixel); border-color: #fff
 /* ---------- 로고: 픽셀 개구리 앱 아이콘 ---------- */
 .brand-mark { width: 34px; height: 34px; background: url(/static/app-icon.png) center / contain no-repeat; border-radius: 9px; box-shadow: 0 2px 0 #0b405a24 }
 .ai-chat-title::before { width: 34px; height: 34px; background: url(/static/app-icon.png) center / contain no-repeat; border-radius: 9px }
+
+/* ---------- 메일 작성: 자주 보내는 사람 ---------- */
+.contacts-panel { margin-bottom: 18px; display: grid; gap: 12px }
+.contacts-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap }
+.contacts-head h3 { margin: 0 0 4px; font: 700 17px var(--pixel); color: var(--lake-ink) }
+.contacts-sub { margin: 0; font-size: 13px; color: var(--text-muted) }
+.contacts-actions { display: flex; gap: 6px; flex-wrap: wrap }
+.contact-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.contacts-empty { margin: 0; font-size: 14px; color: var(--text-muted) }
+.contact-chip { display: inline-flex; align-items: stretch; border: 1.5px solid #d3e3ea; border-radius: 12px; background: #fff; box-shadow: 0 2px 0 #0b405a1f; overflow: hidden }
+.contact-chip.pinned { border-color: color-mix(in srgb, var(--accent) 55%, #d3e3ea) }
+.contact-add { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px 6px 11px }
+.contact-add:hover .contact-name { color: var(--accent) }
+.contact-add:focus-visible, .contact-edit:focus-visible { outline: 3px solid #efb757; outline-offset: -3px }
+.contact-name { font: 700 13.5px var(--pixel); color: var(--lake-ink) }
+.contact-role { font: 700 11px var(--pixel); padding: 2px 6px; border-radius: 6px; background: #eef4f7; color: #557083 }
+.role-boss .contact-role { background: #fdeef0; color: #b0303f }
+.role-senior .contact-role { background: #fdf4e3; color: #9a5d0f }
+.role-peer .contact-role { background: #e3f0eb; color: #167859 }
+.role-client .contact-role { background: #e6eefc; color: #3354a8 }
+.contact-org { font-size: 12px; color: var(--text-muted) }
+.contact-edit { all: unset; cursor: pointer; padding: 0 9px; color: #8aa0b0; border-left: 1px solid #e3edf2 }
+.contact-edit:hover { color: var(--accent); background: #f2f8f6 }
+.contact-form { display: grid; grid-template-columns: 1fr 0.7fr 1.4fr 0.9fr 1fr; gap: 8px; align-items: center; padding: 12px; border-radius: 14px; background: #f4f9fb; border: 1.5px dashed #cfe0e8 }
+.contact-form.hidden { display: none }
+.contact-form input, .contact-form select { min-height: 38px; padding: 7px 10px; font: inherit; font-size: 14px }
+.ct-pin { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary) }
+.ct-pin input { min-height: 0 }
+.ct-buttons { grid-column: 2 / -1; display: flex; gap: 6px; justify-content: flex-end }
+.ct-target { border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent) !important }
+@media (max-width: 900px) { .contact-form { grid-template-columns: 1fr 1fr } .ct-buttons { grid-column: 1 / -1 } }
+[data-theme=dark] .contact-chip { background: #1d2c48; border-color: #34476b }
+[data-theme=dark] .contact-name { color: var(--text) }
+[data-theme=dark] .contact-edit { border-left-color: #34476b }
+[data-theme=dark] .contact-form { background: #16223a; border-color: #34476b }
+
+/* ---------- 오늘 브리핑: 관심 뉴스 ---------- */
+.news-panel { margin-top: 20px; display: grid; gap: 14px }
+.news-panel .wd-head { align-items: flex-start }
+.news-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted) }
+.news-interests { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.news-chips { display: flex; gap: 6px; flex-wrap: wrap }
+.news-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #d3e3ea); border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, white); font: 700 13px var(--pixel); color: var(--accent) }
+.news-chip.auto { border-style: dashed; background: #fff }
+.news-chip small { font: 700 10.5px var(--pixel); color: #557083; background: #eef4f7; padding: 1px 5px; border-radius: 5px }
+.news-chip-x { all: unset; cursor: pointer; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: #6f8796 }
+.news-chip-x:hover { background: #fdeef0; color: #c8384b }
+.news-chip-x:focus-visible { outline: 3px solid #efb757 }
+.news-add { display: flex; gap: 6px }
+.news-add input { width: 220px; min-height: 36px; padding: 6px 12px; font: inherit; font-size: 14px }
+.news-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px }
+.news-group { padding: 14px 16px; border: 1.5px solid #d3e3ea; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 #0b405a1a }
+.news-group-head { display: flex; gap: 8px; align-items: center; margin-bottom: 4px }
+.news-group-head h3 { margin: 0; font: 700 16px var(--pixel); color: var(--lake-ink) }
+.news-badge { font: 700 10.5px var(--pixel); color: #557083; background: #eef4f7; padding: 2px 6px; border-radius: 6px }
+.news-digest { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, white); font-size: 13.5px; color: var(--text) }
+.news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
+.news-item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #edf3f6 }
+.news-item:first-child { border-top: 0 }
+.news-main { flex: 1; min-width: 0; display: grid; gap: 2px }
+.news-title { all: unset; cursor: pointer; font-size: 14px; font-weight: 650; color: var(--text); line-height: 1.45 }
+.news-title:hover { color: var(--accent); text-decoration: underline }
+.news-title:focus-visible { outline: 3px solid #efb757; border-radius: 4px }
+.news-meta { font-size: 12px; color: var(--text-muted) }
+.news-desc { font-size: 12.5px; color: var(--text-secondary) }
+.news-more { flex: none; font-size: 12px !important; padding: 5px 9px !important }
+.news-empty { margin: 0; padding: 14px 4px; color: var(--text-muted); font-size: 14px }
+[data-theme=dark] .news-group { background: #1d2c48; border-color: #34476b }
+[data-theme=dark] .news-item { border-top-color: #2a3a5c }
+[data-theme=dark] .news-chip { background: #173a35; color: #8ee0b9; border-color: #3fa57c }
+[data-theme=dark] .news-chip.auto { background: #1d2c48 }
+[data-theme=dark] .news-digest { background: #173a35 }
+.ai-news { display: grid; gap: 3px; padding: 8px 0; border-top: 1px solid #edf3f6 }
+.ai-news strong { font: 700 13.5px var(--pixel); color: var(--accent) }
+.ai-news-link { all: unset; cursor: pointer; font-size: 13px; color: var(--text); line-height: 1.45 }
+.ai-news-link:hover { color: var(--accent); text-decoration: underline }
+.ai-news-link::before { content: "→ "; color: var(--text-muted) }

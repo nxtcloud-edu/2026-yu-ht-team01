@@ -30,7 +30,7 @@
     <div class="stat"><b>12가지</b><span>AI 비서가 부르는 기능</span></div>
     <div class="stat"><b>25종</b><span>한국 직장 '지뢰 표현' 규칙</span></div>
     <div class="stat"><b>60여 개</b><span>로컬 서버 API</span></div>
-    <div class="stat"><b>144개</b><span>자동 테스트 (전부 통과)</span></div>
+    <div class="stat"><b>157개</b><span>자동 테스트 (전부 통과)</span></div>
   </div>
 
   <figure class="fig-top">
@@ -54,11 +54,13 @@
 
   <table>
     <tr><th style="width:18%">묶음</th><th style="width:20%">기능</th><th>하는 일</th></tr>
-    <tr><td rowspan="3"><strong>하루 관리</strong></td><td>오늘 브리핑</td><td>매일 아침 8시 30분(시각 변경 가능)에 어제부터 온 메일·슬랙과 오늘 일정을 모아 알림. 급한 정도로 정렬</td></tr>
+    <tr><td rowspan="4"><strong>하루 관리</strong></td><td>오늘 브리핑</td><td>매일 아침 8시 30분(시각 변경 가능)에 어제부터 온 메일·슬랙과 오늘 일정을 모아 알림. 급한 정도로 정렬</td></tr>
+    <tr><td>관심 뉴스 <span class="tag ok">신규</span></td><td>직접 등록한 관심사와 링크 자료함에서 AI가 뽑은 관심사로 최신 뉴스를 모아 관심사마다 한 줄 흐름 요약. 기사 제목을 누르면 원문으로 이동</td></tr>
     <tr><td>캘린더</td><td>대화·메일 속 날짜와 시간을 찾아 일정 후보로 제안. Google 캘린더 일정을 함께 보고, 앱에서 만든 일정은 Google 캘린더에도 추가</td></tr>
     <tr><td>회의 녹음·요약</td><td>녹음하며 실시간 받아쓰기(브라우저), 녹음 파일을 글자로 변환(컴퓨터 안의 Whisper). 요약·결정사항·할 일·일정과 회의 후 확인 메시지 정리</td></tr>
-    <tr><td rowspan="4"><strong>메일·메시지</strong></td><td>답장 코치</td><td>받은 메시지의 겉 어조와 실제 긴급도를 분리해 보여 주고 속뜻 번역, 할 일, 톤별 답장 3종 제안. 내 답장의 지뢰 표현을 밑줄로 표시하고 교정본과 비교</td></tr>
+    <tr><td rowspan="5"><strong>메일·메시지</strong></td><td>답장 코치</td><td>받은 메시지의 겉 어조와 실제 긴급도를 분리해 보여 주고 속뜻 번역, 할 일, 톤별 답장 3종 제안. 내 답장의 지뢰 표현을 밑줄로 표시하고 교정본과 비교</td></tr>
     <tr><td>받은 메일</td><td>메일을 열면 관련 자료를 찾아 답장 초안 3종을 미리 채움. 광고·자동 발송 메일은 자동으로 숨김</td></tr>
+    <tr><td>주소록 <span class="tag ok">신규</span></td><td>보낸·받은 메일의 주소 헤더만 분석해 자주 주고받는 사람을 자동 등록하고 AI가 관계·직함 추정(서비스 자동 메일 제외). 직접 추가·수정, 눌러서 받는 사람·참조 칸에 넣기</td></tr>
     <tr><td>새 메일 쓰기</td><td>받는 사람·참조·숨은참조 배치, 상급자 순서, 제목 말머리, 첨부 누락, 서명을 점검하고 추천대로 한 번에 고침. 파일 첨부 발송</td></tr>
     <tr><td>슬랙</td><td>채널 메시지를 읽고, 답장을 검수한 뒤 보내기</td></tr>
     <tr><td rowspan="4"><strong>자료</strong></td><td>드라이브</td><td>문서 검색·미리보기, 답장 참고 자료로 붙이기. AI가 폴더 정리 계획을 세우고 확인 후 적용, 되돌리기 가능</td></tr>
@@ -165,7 +167,7 @@
     <tr><td><code>tools/stt_worker.py</code></td><td>녹음 파일을 글자로 바꾸는 별도 프로세스 (Whisper)</td><td class="num">66</td></tr>
     <tr><td><code>static/</code></td><td>앱 화면(HTML·CSS·JS), 소개 페이지, 캐릭터 애니메이션 71프레임, 호수 첫 화면(3D 키로·낮밤 배경)</td><td class="num">약 10,300</td></tr>
     <tr><td><code>electron/</code></td><td>데스크톱 앱: 창·트레이·단축키·알림·바탕화면 캐릭터</td><td class="num">782</td></tr>
-    <tr><td><code>tests/</code></td><td>자동 테스트 15개 파일, 144개 항목</td><td class="num">2,135</td></tr>
+    <tr><td><code>tests/</code></td><td>자동 테스트 17개 파일, 157개 항목</td><td class="num">2,135</td></tr>
   </table>
 </section>
 
@@ -232,7 +234,7 @@
   <h3>6.2 실측 결과</h3>
   <table>
     <tr><th style="width:40%">항목</th><th>결과</th></tr>
-    <tr><td>자동 테스트</td><td>144개 전부 통과 (단위·API·통합)</td></tr>
+    <tr><td>자동 테스트</td><td>157개 전부 통과 (단위·API·통합)</td></tr>
     <tr><td>전체 기능 점검 (12월 18일)</td><td>실제 계정 + Claude로 API 36개 항목 점검, 화면 11개 열기(스크립트 오류 0건). 키로에게 시킨 요청 14종 모두 알맞은 기능으로 연결</td></tr>
     <tr><td>Claude 엔진으로 속뜻 해독</td><td>약 12초. "급한 건 아니에요~"를 "오늘 퇴근 전까지가 실제 마감"으로 해석</td></tr>
     <tr><td>음성 인식 속도</td><td>11.6초 음성을 3.1초에 변환(Apple 칩 GPU). m4a 파일 업로드부터 화면 표시까지 약 5초</td></tr>

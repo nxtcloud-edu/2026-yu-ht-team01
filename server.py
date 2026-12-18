@@ -33,6 +33,8 @@ from core.calendar_service import CalendarStore, MergedCalendar, extract_events
 from core.drive_organizer import DriveOrganizer
 from core.link_library import LinkError, LinkLibrary
 from core.chat_history import ChatHistory
+from core.contacts import ContactBook
+from core.news import NewsService
 from core.mailcoach import coach_mail, suggest_subject_ai
 from core.mailfilter import MailRules, annotate
 from core.mailresearch import gather as research_mail
@@ -72,6 +74,9 @@ class OfficeLangRuntime:
         self.drive_org = DriveOrganizer(self.google, lambda: self.analyzer.provider, self.homes)
         self.links = LinkLibrary(self.homes, lambda: self.analyzer.provider)
         self.chats = ChatHistory(self.homes)
+        self.contacts = ContactBook(self.homes, self.google, lambda: self.analyzer.provider)
+        self.news = NewsService(self.homes, self.links, lambda: self.analyzer.provider)
+        self.briefing.news = self.news
         self.assistant = Assistant(
             lambda: self.analyzer.provider, self.analyzer, self.calendar, self.meetings, self.briefing, self._briefing_mails,
             self.drive_org, self.google_research, self.links,
@@ -276,6 +281,12 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     self._send_json({"features": FEATURES, "groups": FEATURES_GROUPS})
                     return
 
+                if path == "/api/contacts":
+                    self._send_json(runtime.contacts.list())
+                    return
+                if path == "/api/news":
+                    self._send_json(runtime.news.get())
+                    return
                 if path == "/api/chats":
                     self._send_json({"chats": runtime.chats.list()})
                     return
@@ -600,10 +611,42 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     self._send_json(result)
                     return
 
+                if path == "/api/contacts":
+                    body = self._read_json_body()
+                    if body is None:
+                        return
+                    try:
+                        self._send_json({"contact": runtime.contacts.upsert(body)})
+                    except ValueError as err:
+                        self._send_json({"error": str(err)}, HTTPStatus.BAD_REQUEST)
+                    return
+
+                if path == "/api/news/refresh":
+                    body = self._read_json_body(allow_empty=True)
+                    if body is None:
+                        return
+                    self._send_json(runtime.news.refresh(force=bool(body.get("force"))))
+                    return
+
+                if path == "/api/news/interests":
+                    body = self._read_json_body()
+                    if body is None:
+                        return
+                    try:
+                        self._send_json(runtime.news.add_interest(str(body.get("keyword") or "")))
+                    except ValueError as err:
+                        self._send_json({"error": str(err)}, HTTPStatus.BAD_REQUEST)
+                    return
+
+                if path == "/api/contacts/analyze":
+                    self._send_json(runtime.contacts.analyze())
+                    return
+
                 if path == "/api/mail-coach":
                     body = self._read_json_body()
                     if body is None:
                         return
+                    body = runtime.contacts.enrich_coach(body)  # 주소록 이름·직함, 상사 목록
                     if not body.get("myDomain"):
                         active = (runtime.google.status().get("activeEmail") or "")
                         body["myDomain"] = active.rsplit("@", 1)[-1] if "@" in active else "company.co.kr"
@@ -827,6 +870,13 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     except PermissionError as err:
                         self._send_json({"error": str(err)}, HTTPStatus.FORBIDDEN)
                         return
+                    self._send_json({"ok": ok}, HTTPStatus.OK if ok else HTTPStatus.NOT_FOUND)
+                    return
+                if path.startswith("/api/news/interests/"):
+                    self._send_json(runtime.news.remove_interest(unquote(path.rsplit("/", 1)[-1])))
+                    return
+                if path.startswith("/api/contacts/"):
+                    ok = runtime.contacts.delete(unquote(path.rsplit("/", 1)[-1]))
                     self._send_json({"ok": ok}, HTTPStatus.OK if ok else HTTPStatus.NOT_FOUND)
                     return
                 if path == "/api/chats":
