@@ -443,3 +443,20 @@ body .topbar #compactBtn kbd { font: 700 10.5px var(--pixel); border-color: #fff
 [data-theme=dark] .ai-feature-main strong { color: var(--text) }
 [data-theme=dark] .ai-feature-example { background: #173a35; color: #8ee0b9; border-color: #2f6b56 }
 [data-theme=dark] .ai-feature-group-head { border-bottom-color: #34476b }
+.relation-tag { font-family: var(--pixel); font-weight: 700; background: #eef4f7 !important; color: #557083 !important }
+.relation-tag.known { background: color-mix(in srgb, var(--accent) 12%, white) !important; color: var(--accent) !important }
+
+/* ---------- 시연 모드 ---------- */
+body .topbar #demoModeBtn.is-on { background: #efb757; border-color: #c98f2b; color: #3d2a05; box-shadow: 0 2px 0 #a8741c }
+.demo-banner { position: sticky; top: 0; z-index: 40; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap;
+  padding: 7px 16px; background: repeating-linear-gradient(135deg, #fff4d6 0 14px, #ffeec2 14px 28px); border-bottom: 2px solid #e3b75a;
+  font-size: 13px; color: #5a401a }
+.demo-banner[hidden] { display: none }
+.demo-banner strong { font: 700 13px var(--pixel); background: #efb757; color: #3d2a05; padding: 2px 8px; border-radius: 6px }
+.demo-banner button { all: unset; cursor: pointer; font: 700 12px var(--pixel); padding: 3px 10px; border-radius: 8px; border: 1.5px solid #c98f2b; background: #fff }
+.demo-banner button:hover { background: #3d2a05; color: #fff }
+.demo-banner button:focus-visible { outline: 3px solid #167859 }
+.ai-report { display: grid; gap: 8px }
+.ai-report-subject { font: 700 15px var(--pixel); color: var(--lake-ink) }
+.ai-report-body { width: 100%; font: inherit; font-size: 14px; line-height: 1.75; padding: 12px 14px; border: 1.5px solid #cfe0e8; border-radius: 12px; background: #fbfdfe; resize: vertical }
+[data-theme=dark] .ai-report-body { background: #16223a; border-color: #34476b; color: var(--text) }

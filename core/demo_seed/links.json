@@ -1,0 +1,134 @@
+{
+ "items": [
+  {
+   "url": "https://www.notion.com/ko/help/guides/category/documentation",
+   "title": "문서화",
+   "site": "Notion",
+   "kind": "web",
+   "description": "실용적인 가이드와 튜토리얼을 통해 Notion을 활용하는 새로운 방법을 알아보세요. 핵심 기능을 살펴보고, Notion AI와 에이전트로 무엇을 할 수 있는지 알아보고, 자신과 팀에 맞는 워크플로를 찾아보세요.",
+   "summary": "노션 도움말 센터의 '문서화' 카테고리 페이지로, 노션을 활용하는 실용 가이드와 튜토리얼을 모아 두었습니다. 핵심 기능과 Notion AI·에이전트 활용법을 소개하고, 개인과 팀에 맞는 워크플로를 찾도록 돕습니다.",
+   "points": [
+    "팀에서 쓰기 좋은 핵심 데이터베이스 3가지와 활용법 가이드",
+    "엔지니어링 팀을 더 투명하고 생산적으로 만드는 노트 작성 방식 2가지",
+    "노션으로 제품 요구사항 문서(PRD)를 만드는 방법"
+   ],
+   "category": "업무 참고",
+   "tags": [
+    "노션",
+    "문서화",
+    "가이드",
+    "팀 협업",
+    "워크플로"
+   ],
+   "memo": "팀 문서 정리 참고",
+   "usedAI": true,
+   "readError": "",
+   "addedAt": "2026-12-18T11:18:57",
+   "id": "3d2a4e56b6",
+   "updated": true
+  },
+  {
+   "url": "https://www.python.org/about/",
+   "title": "Welcome to Python.org",
+   "site": "Python.org",
+   "kind": "web",
+   "description": "The official home of the Python Programming Language",
+   "summary": "Python 프로그래밍 언어의 공식 홈페이지 소개 페이지입니다. 처음 배우는 사람이나 다른 언어 경험자 모두 쉽게 시작할 수 있다고 안내합니다. 입문 가이드와 커뮤니티 자료를 연결해 줍니다.",
+   "points": [
+    "프로그래머와 비프로그래머를 위한 입문 가이드, 다운로드·설치 안내가 있어요.",
+    "공식 문서, 메일링 리스트, IRC 채널로 도움을 받을 수 있어요.",
+    "커뮤니티가 컨퍼런스와 밋업을 열고 코드 협업도 해요."
+   ],
+   "category": "개발·기술",
+   "tags": [
+    "Python",
+    "프로그래밍 언어",
+    "입문 가이드",
+    "공식 문서"
+   ],
+   "memo": "",
+   "usedAI": true,
+   "readError": "",
+   "addedAt": "2026-12-18T09:40:59",
+   "id": "08141ad6ed"
+  },
+  {
+   "url": "https://www.figma.com/",
+   "title": "Figma: The collaborative canvas for design, code, and AI",
+   "site": "Figma",
+   "kind": "web",
+   "description": "Figma is the canvas where design, code, and AI come together. From first idea to shipped product — go from concept to production with your whole team, in one place.",
+   "summary": "Figma는 디자인, 코드, AI를 한곳에서 다루는 협업 캔버스입니다. 아이디어 단계부터 제품 출시까지 팀 전체가 한 공간에서 함께 작업할 수 있다고 소개합니다.",
+   "points": [
+    "팀원과 AI 에이전트가 같은 공간에서 맥락을 공유하며 작업해요.",
+    "Figma 에이전트로 모션 추가, 디자인 시스템 문서화, 피드백 반영을 할 수 있어요.",
+    "제품 개발 전 과정을 하나의 작업 공간에서 진행할 수 있어요."
+   ],
+   "category": "디자인",
+   "tags": [
+    "Figma",
+    "디자인 툴",
+    "협업",
+    "AI 에이전트"
+   ],
+   "memo": "",
+   "usedAI": true,
+   "readError": "",
+   "addedAt": "2026-12-18T09:40:59",
+   "id": "506412e4ea"
+  },
+  {
+   "url": "https://www.wanted.co.kr/",
+   "title": "원티드 | AI 네이티브 인재들의 채용·커리어 플랫폼",
+   "site": "원티드",
+   "kind": "web",
+   "description": "AI 직무부터 업무에 AI를 활용하는 포지션까지, 다양한 채용 정보를 원티드에서 한눈에 확인하세요. 원티드 이력서 하나로 간편하게 입사 지원하고, 합격하면 합격보상금도 받을 수 있습니다. AI 역량을 키우는 교육 프로그램으로 새로운 커리어 기회까지 준비해 보세요.",
+   "summary": "원티드는 AI 직무를 비롯한 다양한 채용 정보를 모아 보여 주는 채용·커리어 플랫폼입니다. 이력서 하나로 입사 지원할 수 있고, 합격하면 합격보상금을 받을 수 있습니다. AI 역량 교육 프로그램과 테마별 회사·포지션 탐색 기능도 있습니다.",
+   "points": [
+    "원티드 이력서 하나로 간편하게 지원하고, 합격하면 보상금을 받을 수 있어요.",
+    "이력서 코칭, 공채 캘린더, 직군별 연봉 같은 커리어 도구를 제공해요.",
+    "AI 유망기업, 워라밸, 연봉·보상 등 테마별로 회사와 포지션을 찾아볼 수 있어요."
+   ],
+   "category": "채용·커리어",
+   "tags": [
+    "원티드",
+    "채용 플랫폼",
+    "이력서",
+    "AI 직무",
+    "이직"
+   ],
+   "memo": "",
+   "usedAI": true,
+   "readError": "",
+   "addedAt": "2026-12-18T09:40:59",
+   "id": "33d79f7080"
+  },
+  {
+   "url": "https://developer.mozilla.org/ko/docs/Web/JavaScript",
+   "title": "JavaScript | MDN",
+   "site": "MDN Web Docs",
+   "kind": "web",
+   "description": "JavaScript (JS)는 가벼운, 인터프리터 혹은 just-in-time 컴파일 프로그래밍 언어로, 일급 함수를 지원합니다. 웹 페이지를 위한 스크립트 언어로 잘 알려져 있지만, Node.js, Apache CouchDB, Adobe Acrobat처럼 많은 비 브라우저 환경에서도 사용하고 있습니다. JavaScript는 프로토타입 기반, 다중 패러다임, 단일 스레드, 동적 언어로, 객체지향형, 명령형, 선언형(함수형 프로그래밍 등) 스타일을 지원합니다.",
+   "summary": "MDN의 JavaScript 소개 문서입니다. JavaScript는 일급 함수를 지원하는 가벼운 인터프리터 또는 JIT 컴파일 언어입니다. 웹 페이지뿐 아니라 Node.js 같은 브라우저 밖 환경에서도 쓰인다고 설명합니다.",
+   "points": [
+    "JavaScript는 프로토타입 기반, 다중 패러다임, 단일 스레드, 동적 언어예요.",
+    "객체지향형, 명령형, 선언형(함수형 등) 스타일을 모두 지원해요.",
+    "런타임 객체 구성, eval을 통한 동적 스크립트 생성 같은 동적 기능이 있어요."
+   ],
+   "category": "개발·기술",
+   "tags": [
+    "JavaScript",
+    "MDN",
+    "프로그래밍 언어",
+    "웹 개발"
+   ],
+   "memo": "",
+   "usedAI": true,
+   "readError": "",
+   "addedAt": "2026-12-18T09:40:59",
+   "id": "bd537b871f"
+  }
+ ],
+ "categories": [],
+ "undo": null
+}

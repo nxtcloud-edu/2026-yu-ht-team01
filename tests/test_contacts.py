@@ -110,6 +110,17 @@ class ContactTests(unittest.TestCase):
         self.assertIn("kim@company.co.kr", result["suggestion"]["cc"])
         self.assertIn("최매니저님", result["suggestion"]["body"])
 
+    def test_tag_mails_uses_contacts_then_rules(self):
+        b = self.book()
+        b.upsert({"email": "kim@company.co.kr", "name": "김민수", "title": "팀장", "role": "boss"})
+        mails = [{"sender": "김민수 <kim@company.co.kr>", "replyTo": "kim@company.co.kr", "senderRole": "client"},
+                 {"sender": "박과장 <park@other.com>", "replyTo": "park@other.com", "senderRole": "boss"},
+                 {"sender": "동료 <peer@company.co.kr>", "replyTo": "peer@company.co.kr", "senderRole": "boss"}]
+        b.tag_mails(mails)
+        self.assertEqual((mails[0]["senderRole"], mails[0]["relation"]["from"]), ("boss", "주소록"))
+        self.assertEqual(mails[1]["senderRole"], "client")  # 다른 회사 → 거래처
+        self.assertEqual(mails[2]["senderRole"], "peer")    # 같은 회사, 직함 없음 → 동료
+
     def test_names(self):
         self.assertEqual(address_line({"email": "a@b.c", "name": "김민수", "title": "팀장"}), "김민수 팀장 <a@b.c>")
         self.assertEqual(address_line({"email": "a@b.c", "name": "김팀장", "title": "팀장"}), "김팀장 <a@b.c>")

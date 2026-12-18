@@ -763,6 +763,15 @@
       sp.textContent = t;
       tags.appendChild(sp);
     }
+    if (mail.relation) {
+      const rel = document.createElement("span");
+      rel.className = `small-tag relation-tag ${mail.relation.from === "주소록" ? "known" : ""}`;
+      rel.textContent = mail.relation.from === "주소록"
+        ? `주소록: ${mail.relation.name ? mail.relation.name + " · " : ""}${mail.relation.label}`
+        : `관계 추정: ${mail.relation.label}`;
+      rel.title = "답장 말투를 이 관계에 맞춰요. 메일 작성 화면의 '자주 보내는 사람'에서 바꿀 수 있어요.";
+      tags.prepend(rel);
+    }
     meta.append(h2, from, tags);
 
     const bodyBox = document.createElement("div");

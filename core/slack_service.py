@@ -153,6 +153,8 @@ class SlackService:
         self.oauth_port = int(os.environ.get("SLACK_OAUTH_PORT", DEFAULT_OAUTH_PORT))
 
     def _load(self) -> dict[str, Any]:
+        if getattr(self, "demo", False):
+            return {}  # 시연 모드: 저장된 토큰을 쓰지 않는다(체험 채널)
         if self.config_path.is_file():
             try:
                 data = json.loads(self.config_path.read_text(encoding="utf-8"))
@@ -169,6 +171,8 @@ class SlackService:
         }
 
     def _save(self, data: dict[str, Any]) -> None:
+        if getattr(self, "demo", False):
+            raise SlackError(409, "시연 모드에서는 Slack 설정을 바꿀 수 없어요. 시연 모드를 끈 뒤 다시 해 주세요.")
         self.homes.mkdir(parents=True, exist_ok=True)
         tmp = self.config_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

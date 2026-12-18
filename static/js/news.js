@@ -121,6 +121,8 @@
       refresh(true);
     } catch (err) { toast(err.message); }
   });
+  // 오늘 화면 '주간 보고 초안' 버튼: 키로에게 맡긴다
+  $("weeklyReportBtn")?.addEventListener("click", () => window.OfficeAssistant?.send("이번 주 주간 보고 써줘"));
   document.addEventListener("officelang:viewchange", (e) => { if (e.detail === "today") load(); });
   if (!$("viewToday").classList.contains("hidden")) load();
 })();

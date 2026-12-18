@@ -1,0 +1,48 @@
+{
+ "contacts": [
+  {
+   "email": "kim.lead@company.co.kr",
+   "name": "김팀장",
+   "title": "팀장",
+   "org": "",
+   "role": "boss",
+   "note": "",
+   "pinned": false,
+   "sent": 0,
+   "received": 1,
+   "source": "ai",
+   "addedAt": "2026-12-18T11:39:57",
+   "updatedAt": "2026-12-18T11:40:25"
+  },
+  {
+   "email": "choi@partner-brand.kr",
+   "name": "최매니저",
+   "title": "매니저",
+   "org": "",
+   "role": "client",
+   "note": "",
+   "pinned": false,
+   "sent": 0,
+   "received": 1,
+   "source": "ai",
+   "addedAt": "2026-12-18T11:39:57",
+   "updatedAt": "2026-12-18T11:40:25"
+  },
+  {
+   "email": "lee.senior@company.co.kr",
+   "name": "이선임",
+   "title": "선임",
+   "org": "",
+   "role": "senior",
+   "note": "",
+   "pinned": false,
+   "sent": 0,
+   "received": 1,
+   "source": "ai",
+   "addedAt": "2026-12-18T11:39:57",
+   "updatedAt": "2026-12-18T11:40:25"
+  }
+ ],
+ "analyzedAt": "2026-12-18T11:40:25",
+ "account": ""
+}

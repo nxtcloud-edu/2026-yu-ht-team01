@@ -396,7 +396,13 @@ class GoogleService:
         except OSError:
             pass
 
+    demo = False  # 시연 모드: 로그인 정보는 그대로 두고 연결 안 된 것처럼(체험 데이터) 동작
+
     def status(self) -> dict[str, Any]:
+        if self.demo:
+            return {"driveWrite": False, "calendarAccess": False, "configured": self._read_client() is not None,
+                    "clientSource": "", "clientIdHint": "", "connected": False, "activeEmail": None, "accounts": [],
+                    "scopes": [], "auth": None, "demo": True}
         with self.lock:
             client = self._read_client()
             store = self._load_store()
@@ -608,6 +614,8 @@ class GoogleService:
         return email_addr
 
     def _access_token(self) -> tuple[str, str]:
+        if self.demo:
+            raise GoogleError(401, "시연 모드에서는 실제 Google 계정을 쓰지 않아요.")
         with self.lock:
             store = self._load_store()
             active = store.get("active")

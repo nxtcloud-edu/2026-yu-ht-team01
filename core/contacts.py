@@ -310,6 +310,27 @@ class ContactBook:
             }
         return out
 
+    # ---- 받은 메일에 관계 붙이기 ----
+    def tag_mails(self, mails: list[dict[str, Any]]) -> None:
+        """받은 메일의 보낸 사람 관계(senderRole)를 주소록 기준으로 정한다.
+
+        주소록에 있으면 그 관계를, 없으면 직함·도메인 규칙으로 추정한다. 해독·답장 초안·브리핑이 이 값을 쓴다.
+        """
+        contacts = {c["email"]: c for c in self._load()["contacts"]}
+        my_domain = self.my_domain()
+        for m in mails:
+            name, addr = parseaddr(m.get("sender", ""))
+            addr = (m.get("replyTo") or addr or "").strip().lower()
+            c = contacts.get(addr)
+            if c and c.get("role") in ("boss", "senior", "peer", "client"):
+                m["senderRole"] = c["role"]
+                m["relation"] = {"label": ROLES[c["role"]], "name": display_name(c), "from": "주소록"}
+            elif m.get("source") != "demo" and addr:
+                role, _ = rule_role(name, addr, my_domain)
+                if role != "other":
+                    m["senderRole"] = role
+                    m["relation"] = {"label": ROLES[role], "name": "", "from": "추정"}
+
     # ---- 메일 쓰기 코치에 쓰기 ----
     def enrich_coach(self, body: dict[str, Any]) -> dict[str, Any]:
         """이름 없이 주소만 적힌 받는 사람에 주소록 이름·직함을 붙이고, 상사 목록이 비면 주소록의 팀장·임원을 쓴다."""

@@ -35,6 +35,7 @@ from core.link_library import LinkError, LinkLibrary
 from core.chat_history import ChatHistory
 from core.contacts import ContactBook
 from core.news import NewsService
+from core.weekly_report import build as build_weekly_report
 from core.mailcoach import coach_mail, suggest_subject_ai
 from core.mailfilter import MailRules, annotate
 from core.mailresearch import gather as research_mail
@@ -63,24 +64,86 @@ class OfficeLangRuntime:
         self.analyzer = analyzer or OfficeLangAnalyzer(AIProvider(acp_manager=self.acp))
         self.slack = slack or SlackService(self.homes)
         self.google = google or GoogleService(self.homes)
-        self.mail_rules = MailRules(self.homes)
         self._mail_lock = threading.Lock()
         self._mail_cache: tuple[str, float, dict] | None = None
-        self.calendar_store = CalendarStore(self.homes)
-        self.calendar = MergedCalendar(self.calendar_store, self.google)  # 앱 일정 + Google 캘린더
-        self.meetings = MeetingStore(self.homes)
         self.transcriber = Transcriber(self.root, self.homes)
-        self.briefing = BriefingService(self.homes, self._briefing_mails, self._briefing_slack, self.calendar)
-        self.drive_org = DriveOrganizer(self.google, lambda: self.analyzer.provider, self.homes)
-        self.links = LinkLibrary(self.homes, lambda: self.analyzer.provider)
-        self.chats = ChatHistory(self.homes)
-        self.contacts = ContactBook(self.homes, self.google, lambda: self.analyzer.provider)
-        self.news = NewsService(self.homes, self.links, lambda: self.analyzer.provider)
+        self.demo = self._load_demo_flag()
+        self.google.demo = self.slack.demo = self.demo
+        self._build_profile(self.homes / "demo" if self.demo else self.homes)
+
+    # ---- 시연 모드: 실제 계정·개인 데이터를 가리고 체험 데이터로 보여 준다 ----
+    def _build_profile(self, data_dir: Path) -> None:
+        """이 컴퓨터에 저장되는 개인 데이터(일정·회의·링크·대화·주소록·뉴스·브리핑)를 data_dir 기준으로 만든다."""
+        if data_dir != self.homes and not data_dir.exists():
+            self._seed_demo(data_dir)
+        self.data_dir = data_dir
+        self.mail_rules = MailRules(data_dir)
+        self.calendar_store = CalendarStore(data_dir)
+        self.calendar = MergedCalendar(self.calendar_store, self.google)  # 앱 일정 + Google 캘린더
+        self.meetings = MeetingStore(data_dir)
+        self.briefing = BriefingService(data_dir, self._briefing_mails, self._briefing_slack, self.calendar)
+        self.drive_org = DriveOrganizer(self.google, lambda: self.analyzer.provider, data_dir)
+        self.links = LinkLibrary(data_dir, lambda: self.analyzer.provider)
+        self.chats = ChatHistory(data_dir)
+        self.contacts = ContactBook(data_dir, self.google, lambda: self.analyzer.provider)
+        self.news = NewsService(data_dir, self.links, lambda: self.analyzer.provider)
         self.briefing.news = self.news
         self.assistant = Assistant(
             lambda: self.analyzer.provider, self.analyzer, self.calendar, self.meetings, self.briefing, self._briefing_mails,
             self.drive_org, self.google_research, self.links,
         )
+        self.assistant.weekly_fn = self.weekly_report
+
+    def weekly_report(self, now: Any = None) -> dict:
+        import datetime as _dt
+
+        now = now or _dt.datetime.now()
+        st = self.google.status()
+        author = next((a["name"] for a in st.get("accounts", []) if a.get("active") and a.get("name") != a.get("email")), "")
+
+        def sent(monday):  # 보낸 메일은 제목만
+            if not st.get("connected"):
+                return []
+            return self.google.search_mails(f"in:sent after:{monday:%Y/%m/%d}", 12)
+
+        return build_weekly_report(now, self.calendar, self.meetings, self.links, sent, self.analyzer.provider, author)
+
+    @staticmethod
+    def _seed_demo(data_dir: Path) -> None:
+        import shutil
+
+        data_dir.mkdir(parents=True, exist_ok=True)
+        seed = BASE_DIR / "core" / "demo_seed"
+        for f in ("links.json", "meetings.json", "contacts.json"):
+            if (seed / f).exists():
+                shutil.copy(seed / f, data_dir / f)
+
+    def _load_demo_flag(self) -> bool:
+        try:
+            return bool(json.loads((self.homes / "demo_mode.json").read_text(encoding="utf-8")).get("on"))
+        except (OSError, json.JSONDecodeError):
+            return False
+
+    def start_scheduler(self) -> None:
+        if not self.demo:  # 시연 중에는 아침 브리핑 알림을 만들지 않는다
+            self.briefing.start()
+
+    def set_demo(self, on: bool) -> dict:
+        on = bool(on)
+        if on != self.demo:
+            self.briefing.stop()
+            self.demo = on
+            self.google.demo = self.slack.demo = on
+            with self._mail_lock:
+                self._mail_cache = None
+            self._build_profile(self.homes / "demo" if on else self.homes)
+            self.start_scheduler()
+            try:
+                self.homes.mkdir(parents=True, exist_ok=True)
+                (self.homes / "demo_mode.json").write_text(json.dumps({"on": on}), encoding="utf-8")
+            except OSError:
+                pass
+        return {"demo": self.demo}
 
     # 마지막으로 연결한 AI 엔진을 기억했다가 앱을 켤 때 다시 연결한다
     def remember_engine(self, name: str) -> None:
@@ -129,6 +192,10 @@ class OfficeLangRuntime:
         me = (self.google.status().get("activeEmail") or "").lower() if data.get("source") != "demo" else ""
         for m in mails:  # 내가 나에게 보낸 메일은 답장·브리핑 대상이 아니다
             m["fromMe"] = bool(me) and str(m.get("replyTo", "")).lower() == me
+        try:
+            self.contacts.tag_mails(mails)  # 주소록 관계 → 해독·답장 초안 말투
+        except Exception:  # noqa: BLE001
+            pass
         return {**data, "mails": mails, "hiddenCount": sum(1 for m in mails if m["kind"] != "normal")}
 
     def _briefing_mails(self) -> dict:
@@ -262,6 +329,7 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                             "slackMode": slack_st["mode"],
                             "googleConnected": google_st["connected"],
                             "googleEmail": google_st["activeEmail"],
+                            "demoMode": runtime.demo,
                         }
                     )
                     return
@@ -621,6 +689,13 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                         self._send_json({"error": str(err)}, HTTPStatus.BAD_REQUEST)
                     return
 
+                if path == "/api/demo":
+                    body = self._read_json_body()
+                    if body is None:
+                        return
+                    self._send_json(runtime.set_demo(bool(body.get("on"))))
+                    return
+
                 if path == "/api/news/refresh":
                     body = self._read_json_body(allow_empty=True)
                     if body is None:
@@ -926,7 +1001,7 @@ def main() -> None:
     url = f"http://{args.host}:{actual_port}"
     landing_url = f"{url}/landing"
     runtime.calendar.start_background_sync()
-    runtime.briefing.start()
+    runtime.start_scheduler()
     runtime.reconnect_engine()
     print(f"READY {url}", flush=True)
     print("카에루(Kaeru) 서버가 시작되었습니다.", flush=True)

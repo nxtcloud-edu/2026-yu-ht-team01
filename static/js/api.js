@@ -51,6 +51,7 @@ const OfficeAPI = (() => {
       request("/api/drive/organize/apply", { method: "POST", body: JSON.stringify({ planId }) }),
     driveOrganizeUndo: () => request("/api/drive/organize/undo", { method: "POST", body: "{}" }),
     features: () => request("/api/features"),
+    setDemo: (on) => request("/api/demo", { method: "POST", body: JSON.stringify({ on }) }),
     news: () => request("/api/news"),
     newsRefresh: (force = false) => request("/api/news/refresh", { method: "POST", body: JSON.stringify({ force }) }),
     newsAdd: (keyword) => request("/api/news/interests", { method: "POST", body: JSON.stringify({ keyword }) }),

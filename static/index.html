@@ -37,6 +37,9 @@
           <button id="openMistakeNoteBtn" type="button" class="ghost-btn" title="내가 자주 밟은 지뢰 모아보기">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h13q1 0 1 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM8 3v18m4-12h4m-4 4h3"/></svg>실수 노트 <span id="historyCount" class="badge-count">0</span>
           </button>
+          <button id="demoModeBtn" type="button" class="ghost-btn" aria-pressed="false" title="심사·발표 때 실제 메일·일정을 가리고 체험 데이터로 보여 줘요">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 21h8M12 16v5M9 9l3 2-3 2z"/></svg>시연 모드
+          </button>
           <button id="openIntegrationsModalBtn" type="button" class="ghost-btn" title="Slack·Gmail·드라이브 연동" aria-label="연동 설정"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2m-4 4-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>연동</button>
           <button id="themeToggleBtn" type="button" class="ghost-btn" aria-label="다크 모드 전환" title="낮과 밤 테마 전환">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10.1 10.1Z"/></svg>
@@ -49,6 +52,11 @@
       </div>
     </header>
 
+    <div id="demoBanner" class="demo-banner" hidden role="status">
+      <strong>시연 모드</strong>
+      <span>실제 메일·일정·대화는 숨기고 체험 데이터로 보여 주는 중이에요. 로그인 정보는 그대로 있어요.</span>
+      <button id="demoOffBtn" type="button">시연 모드 끄기</button>
+    </div>
     <main class="page">
       <nav class="workspace-nav" aria-label="업무 메뉴">
         <div class="nav-pills">
@@ -218,6 +226,7 @@
                 <button type="button" class="quick-tile" data-goto="compose"><strong>새 메일 쓰기</strong><span>보내기 전 검수</span></button>
                 <button type="button" class="quick-tile" data-goto="coach"><strong>답장 코치</strong><span>속뜻 해독·답장 검사</span></button>
                 <button type="button" class="quick-tile" data-goto="mail"><strong>받은 메일</strong><span>AI 초안으로 답장</span></button>
+                <button type="button" class="quick-tile" id="weeklyReportBtn"><strong>주간 보고 초안</strong><span>이번 주 한 일 정리</span></button>
               </div>
             </section>
           </div>
@@ -852,6 +861,7 @@
     <script src="/static/js/links.js"></script>
     <script src="/static/js/contacts.js"></script>
     <script src="/static/js/news.js"></script>
+    <script src="/static/js/demo-mode.js"></script>
     <script src="/static/js/assistant.js"></script>
     <script src="/static/js/pet.js"></script>
     <script src="/static/js/companion.js"></script>

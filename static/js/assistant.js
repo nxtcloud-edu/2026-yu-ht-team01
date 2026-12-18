@@ -206,6 +206,35 @@
       document.dispatchEvent(new CustomEvent("officelang:links-changed"));
       return box;
     },
+    report(c) {
+      const box = el("div", "ai-card ai-report");
+      box.appendChild(el("strong", "ai-report-subject", c.subject));
+      const area = el("textarea", "ai-report-body");
+      area.value = c.body;
+      area.rows = Math.min(18, c.body.split("\n").length + 1);
+      area.setAttribute("aria-label", "주간 보고 초안 (고칠 수 있어요)");
+      box.appendChild(area);
+      const row = el("div", "reply-actions");
+      const copy = el("button", "mini-btn", "복사");
+      copy.type = "button";
+      copy.addEventListener("click", () => navigator.clipboard.writeText(`${c.subject}\n\n${area.value}`).then(() => toast("복사했어요.")));
+      const mail = el("button", "mini-btn solid", "메일로 보내기");
+      mail.type = "button";
+      mail.title = "새 메일 쓰기 화면에 제목과 본문을 채워요. 받는 사람만 고르면 돼요.";
+      mail.addEventListener("click", () => {
+        go("compose");
+        setTimeout(() => {
+          $("cmSubject").value = c.subject;
+          $("cmBody").value = area.value;
+          $("cmTo").focus();
+          toast("제목과 본문을 채웠어요. 받는 사람(팀장님)을 고르고 검수해 보세요.");
+        }, 200);
+      });
+      row.append(copy, mail);
+      box.appendChild(row);
+      if (!c.usedAI) box.appendChild(el("p", "ai-tip", "AI 없이 자료를 정리한 초안이에요. 문장을 조금 다듬어 주세요."));
+      return box;
+    },
     glossary(c) {
       const box = el("div", "ai-card");
       c.items.forEach((i) => {
