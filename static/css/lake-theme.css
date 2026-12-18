@@ -315,3 +315,7 @@ body .topbar #compactBtn kbd { font: 700 10.5px var(--pixel); border-color: #fff
 [data-theme=dark] .history-item { background: #1d2c48; border-color: #34476b }
 [data-theme=dark] .history-item.current { background: #173a35; border-color: #3fa57c }
 [data-theme=dark] #aiHistorySearch { background-color: #16223a; border-color: #34476b; color: var(--text) }
+
+/* ---------- 로고: 픽셀 개구리 앱 아이콘 ---------- */
+.brand-mark { width: 34px; height: 34px; background: url(/static/app-icon.png) center / contain no-repeat; border-radius: 9px; box-shadow: 0 2px 0 #0b405a24 }
+.ai-chat-title::before { width: 34px; height: 34px; background: url(/static/app-icon.png) center / contain no-repeat; border-radius: 9px }
