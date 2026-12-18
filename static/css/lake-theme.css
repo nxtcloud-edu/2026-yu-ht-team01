@@ -396,3 +396,50 @@ body .topbar #compactBtn kbd { font: 700 10.5px var(--pixel); border-color: #fff
 .ai-news-link { all: unset; cursor: pointer; font-size: 13px; color: var(--text); line-height: 1.45 }
 .ai-news-link:hover { color: var(--accent); text-decoration: underline }
 .ai-news-link::before { content: "→ "; color: var(--text-muted) }
+
+/* ---------- 전체 기능 창·기능 안내 카드: 도트 아이콘 + 팻말 카드 ---------- */
+.ai-feature-group-head { border-bottom: 2px dashed #d3e3ea; padding-bottom: 8px; gap: 10px }
+.ai-feature-group-head h3 { font: 700 17px var(--pixel); color: var(--lake-ink); letter-spacing: -.02em }
+.ai-feature-group-head span { font-size: 12.5px; color: #6f8796 }
+.ai-feature {
+  border: 1.5px solid #d3e3ea; border-radius: 16px; background: #fff;
+  box-shadow: 0 3px 0 #0b405a1f; transition: transform .12s ease, box-shadow .12s ease, border-color .15s;
+}
+.ai-feature:hover { border-color: color-mix(in srgb, var(--accent) 50%, #d3e3ea); transform: translateY(-2px); box-shadow: 0 5px 0 #0b405a1f }
+.ai-feature-main { grid-template-columns: 44px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; padding: 12px 14px 10px }
+.ai-feature-main::before {
+  content: ""; grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 12px;
+  background: #eef6f9 url(/static/lake/tools.webp) var(--slot, 0%) var(--row, 0%) / 400% 200% no-repeat;
+  box-shadow: inset 0 -2px 0 #0b405a14;
+}
+.ai-feature[data-view=links] .ai-feature-main::before { background: #eef6f9 url(/static/lake/links.webp) left center / 200% 100% no-repeat }
+.ai-feature[data-view=compose] .ai-feature-main::before, .ai-feature[data-view=mail] .ai-feature-main::before { --slot: 33.333% }
+.ai-feature[data-view=meeting] .ai-feature-main::before, .ai-feature[data-view=slack] .ai-feature-main::before { --slot: 66.667% }
+.ai-feature[data-view=calendar] .ai-feature-main::before, .ai-feature[data-view=drive] .ai-feature-main::before { --slot: 100% }
+.ai-feature[data-view=glossary] .ai-feature-main::before, .ai-feature[data-view=mail] .ai-feature-main::before,
+.ai-feature[data-view=slack] .ai-feature-main::before, .ai-feature[data-view=drive] .ai-feature-main::before { --row: 100% }
+/* 도트 아이콘이 없는 기능은 픽셀 글자 아이콘 */
+.ai-feature:is([data-view=today], [data-view=notes], [data-view=integrations]) .ai-feature-main::before {
+  background: #eef6f9; display: grid; place-items: center; font: 700 20px var(--pixel); color: var(--accent);
+}
+.ai-feature[data-view=today] .ai-feature-main::before { content: "☀" }
+.ai-feature[data-view=notes] .ai-feature-main::before { content: "!" ; color: #c8384b }
+.ai-feature[data-view=integrations] .ai-feature-main::before { content: "⇄"; color: #3354a8 }
+.ai-feature-main strong { font: 700 15.5px var(--pixel); color: var(--lake-ink); letter-spacing: -.02em }
+.ai-feature-main span { font-size: 13px; color: var(--text-secondary) }
+.ai-feature-main:hover strong { color: var(--accent) }
+.ai-feature-example {
+  margin: 0 12px 12px; padding: 7px 12px; border: 1.5px solid color-mix(in srgb, var(--accent) 30%, #d3e3ea);
+  border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, white); color: var(--accent);
+  font: 700 12.5px var(--pixel); letter-spacing: -.02em; cursor: pointer; text-align: left;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent); position: relative;
+}
+.ai-feature-example::after { content: "▶"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; opacity: .6 }
+.ai-feature-example:hover { background: var(--accent); color: #fff; border-color: var(--accent) }
+.ai-feature-example:active { transform: translateY(2px); box-shadow: none }
+.ai-feature-main:focus-visible, .ai-feature-example:focus-visible { outline: 3px solid #efb757; outline-offset: 2px }
+[data-theme=dark] .ai-feature { background: #1d2c48; border-color: #34476b }
+[data-theme=dark] .ai-feature-main::before { background-color: #24365a }
+[data-theme=dark] .ai-feature-main strong { color: var(--text) }
+[data-theme=dark] .ai-feature-example { background: #173a35; color: #8ee0b9; border-color: #2f6b56 }
+[data-theme=dark] .ai-feature-group-head { border-bottom-color: #34476b }

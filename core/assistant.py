@@ -41,7 +41,7 @@ FEATURES_GROUPS = [
     {"id": "day", "title": "하루 관리", "desc": "오늘 할 일과 일정을 챙겨요"},
     {"id": "comm", "title": "메일·메시지", "desc": "받은 연락을 이해하고 답장해요"},
     {"id": "docs", "title": "자료", "desc": "문서와 회사 표현을 찾아봐요"},
-    {"id": "setup", "title": "설정", "desc": "계정 연결과 화면을 내 마음대로"},
+    {"id": "setup", "title": "설정", "desc": "계정 연결과 낮·밤 테마"},
 ]
 
 FEATURES = [

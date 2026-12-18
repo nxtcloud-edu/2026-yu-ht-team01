@@ -42,6 +42,7 @@
     const grid = el("div", "ai-feature-grid");
     items.forEach((f) => {
       const card = el("div", "ai-feature");
+      card.dataset.view = f.view; // 도트 아이콘을 고르는 데 쓴다
       const open = el("button", "ai-feature-main");
       open.type = "button";
       open.append(el("strong", "", f.title), el("span", "", f.desc));
