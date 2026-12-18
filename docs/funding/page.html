@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>카에루 · 첫 직장 신입을 위한 AI 업무 비서</title>
+<meta name="description" content="상사의 애매한 메시지 속뜻부터 보내기 전 말실수, 회의 요약, 링크 정리까지. 말 한마디로 챙기는 신입사원 AI 업무 비서 카에루." />
+<link rel="icon" href="{{IMG:kiro}}" />
+<style>
+@font-face { font-family: Galmuri; font-weight: 700; src: url({{FONT}}) format("woff2"); font-display: swap; }
+:root {
+  --ink: #1e2438; --ink-2: #515a70; --muted: #687088;
+  --line: #e4e7ef; --bg: #f7f8fc; --soft: #f1f3f9; --paper: #fff;
+  --green: #167859; --green-2: #0f5c44; --green-soft: #e3f0eb;
+  --lake: #182f42; --sky: #e2f1f9; --sun: #efb757;
+  --red: #c8384b; --red-soft: #fdeef0; --amber: #a35f0f; --amber-soft: #fdf4e3;
+  --radius: 18px; --shadow: 0 3px 0 #0b405a14, 0 14px 34px #0030441a;
+  --pixel: Galmuri, "Apple SD Gothic Neo", sans-serif;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.7; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.pixel { font-family: var(--pixel); font-weight: 700; letter-spacing: 0; }
+.eyebrow { font-family: var(--pixel); font-weight: 700; color: var(--green); font-size: 14px; letter-spacing: .02em; margin: 0 0 10px; }
+h2 { font-family: var(--pixel); font-weight: 700; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.35; margin: 0 0 16px; color: var(--lake); }
+h3 { font-size: 20px; margin: 0 0 8px; letter-spacing: -.02em; }
+p { margin: 0 0 12px; }
+.lead { font-size: 18px; color: var(--ink-2); max-width: 720px; }
+section { padding: 96px 0; }
+section.alt { background: var(--paper); border-block: 1px solid var(--line); }
+.center { text-align: center; }
+.center .lead { margin-inline: auto; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+.btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.btn.primary { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-2); }
+.btn.primary:hover { transform: translateY(-1px); background: #1a8a67; }
+.btn.ghost { background: #ffffffd9; color: var(--lake); box-shadow: 0 3px 0 #0b405a26; }
+.btn.ghost:hover { transform: translateY(-1px); }
+
+/* ---------- 상단 바 ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; background: #ffffffe6; backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--pixel); font-weight: 700; font-size: 20px; color: var(--lake); text-decoration: none; }
+.brand img { width: 34px; height: 34px; object-fit: cover; object-position: center 4px; }
+.topnav { display: flex; gap: 22px; align-items: center; font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { color: var(--green); }
+.topnav .btn { padding: 9px 18px; font-size: 14px; }
+
+/* ---------- 히어로 ---------- */
+.hero { position: relative; padding: 0; overflow: hidden; color: var(--lake); }
+.hero-bg { position: absolute; inset: 0; background: #86d0ec url({{IMG:home}}) center 30% / cover no-repeat; }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f4fbfff2 0%, #f4fbffd9 36%, #f4fbff00 58%); }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); min-height: 680px; align-items: center; padding: 60px 0 90px; }
+.hero h1 { font-family: var(--pixel); font-weight: 700; font-size: clamp(34px, 5vw, 58px); line-height: 1.25; margin: 0 0 20px; }
+.hero h1 em { font-style: normal; color: var(--green); }
+.hero .sub { font-size: 19px; color: #2b4256; max-width: 520px; margin-bottom: 28px; }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero .tag { display: inline-block; font-family: var(--pixel); font-weight: 700; font-size: 13px; background: #fff; color: var(--green); padding: 5px 12px; border-radius: 999px; box-shadow: 0 2px 0 #0b405a1f; margin-bottom: 18px; }
+.bubble { position: absolute; z-index: 1; left: 69%; top: 112px; transform: translateX(-50%); background: #fff; border-radius: 18px; padding: 14px 18px; font-family: var(--pixel); font-weight: 700; font-size: 16px; box-shadow: var(--shadow); text-align: center; max-width: 290px; line-height: 1.5; }
+.bubble::after { content: ""; position: absolute; bottom: -9px; left: 50%; width: 18px; height: 18px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -48px; position: relative; z-index: 2; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+.stat b { display: block; font-family: var(--pixel); font-weight: 700; font-size: 30px; color: var(--green); line-height: 1.2; }
+.stat span { font-size: 14px; color: var(--ink-2); }
+
+/* ---------- 이름 ---------- */
+.name-sec { padding-top: 90px; padding-bottom: 20px; }
+.name-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: stretch; margin-top: 26px; }
+.name-card { display: flex; gap: 20px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+.name-card .jp { flex: none; width: 96px; height: 96px; display: grid; place-items: center; border-radius: 22px; background: var(--green-soft); color: var(--green); font-size: 40px; font-weight: 700; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: -.04em; }
+.name-card b { display: block; font-family: var(--pixel); font-weight: 700; font-size: 20px; color: var(--lake); margin-bottom: 6px; }
+.name-card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.name-plus { align-self: center; font-family: var(--pixel); font-weight: 700; font-size: 30px; color: var(--green); }
+.name-line { margin: 26px 0 0; text-align: center; font-size: 18px; font-weight: 700; color: var(--lake); }
+.name-line em { font-style: normal; color: var(--green); }
+
+/* ---------- 문제 ---------- */
+.quote-box { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--sun); border-radius: var(--radius); padding: 26px 30px; margin: 30px 0; box-shadow: var(--shadow); }
+.quote-box p { font-size: 21px; font-weight: 700; margin: 0 0 6px; letter-spacing: -.02em; }
+.quote-box small { color: var(--muted); }
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.card .msg { font-size: 15px; background: var(--soft); border-radius: 12px; padding: 10px 14px; margin: 12px 0; color: var(--ink); }
+.card p { color: var(--ink-2); font-size: 15px; margin: 0; }
+.card .num { font-family: var(--pixel); font-weight: 700; color: var(--green); font-size: 14px; }
+
+/* ---------- 체험 ---------- */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 30px; align-items: start; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+.panel label { font-weight: 700; display: block; margin-bottom: 8px; }
+textarea { width: 100%; min-height: 170px; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font: inherit; font-size: 16px; line-height: 1.7; resize: vertical; background: var(--bg); color: var(--ink); }
+textarea:focus { outline: 3px solid var(--green-soft); border-color: var(--green); }
+.demo-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink-2); }
+.chip:hover { border-color: var(--green); color: var(--green); }
+.score-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.score { font-family: var(--pixel); font-weight: 700; font-size: 46px; line-height: 1; }
+.score.bad { color: var(--red); } .score.mid { color: var(--amber); } .score.good { color: var(--green); }
+.score-row small { color: var(--muted); font-size: 13px; }
+.marked { background: var(--bg); border-radius: 14px; padding: 14px 16px; font-size: 16px; line-height: 2; min-height: 60px; white-space: pre-wrap; }
+mark { background: var(--red-soft); color: var(--red); border-bottom: 2px solid var(--red); padding: 1px 2px; border-radius: 3px; }
+mark.medium { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+.mine { border-left: 4px solid var(--red); background: #fff; border-radius: 10px; padding: 10px 14px; margin-top: 10px; box-shadow: 0 1px 0 var(--line); }
+.mine.medium { border-color: var(--amber); }
+.mine b { display: block; font-size: 15px; }
+.mine span { font-size: 14px; color: var(--ink-2); display: block; }
+.mine em { font-style: normal; color: var(--green); font-weight: 700; font-size: 14px; }
+.demo-empty { color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); }
+
+/* ---------- 기능 ---------- */
+.feature { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; margin-top: 70px; }
+.feature.flip { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.feature.flip .shot { order: -1; }
+.feature .shot img { border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.feature ul { padding-left: 0; list-style: none; margin: 16px 0 0; }
+.feature li { padding-left: 26px; position: relative; margin-bottom: 8px; color: var(--ink-2); }
+.feature li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 10px; height: 10px; border-radius: 3px; background: var(--green); }
+.feature .k { font-family: var(--pixel); font-weight: 700; color: var(--green); font-size: 13px; margin-bottom: 6px; display: block; }
+.feature h3 { font-size: 26px; font-family: var(--pixel); font-weight: 700; color: var(--lake); line-height: 1.4; }
+.example { margin-top: 14px; font-size: 15px; background: var(--green-soft); color: var(--green-2); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+
+.mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 70px; }
+.mini { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.mini h4 { margin: 0 0 6px; font-size: 16px; }
+.mini p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* ---------- 비교 ---------- */
+table { width: 100%; border-collapse: collapse; background: var(--paper); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); margin-top: 28px; }
+th, td { padding: 16px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+th { background: var(--soft); font-size: 14px; color: var(--ink-2); }
+td:first-child { color: var(--muted); width: 40%; }
+td:last-child { font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+/* ---------- 안전 ---------- */
+.safe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+.safe { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.safe h4 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.safe h4::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex: none; }
+.safe p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+/* ---------- 계획 ---------- */
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 30px; }
+.checks-x { height: 12px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.checks-x i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), #3aa77f); border-radius: 999px; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { position: relative; padding: 0 0 12px 30px; color: var(--ink-2); font-size: 15px; }
+.checks li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--green-soft); }
+.checks li::after { content: ""; position: absolute; left: 7px; top: 8px; width: 5px; height: 8px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.checks b { color: var(--ink); }
+.panel h3 { margin-bottom: 16px; }
+.steps { list-style: none; padding: 0; margin: 0; position: relative; }
+.steps li { position: relative; padding: 0 0 20px 34px; }
+.steps li::before { content: ""; position: absolute; left: 6px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 3px solid var(--green); }
+.steps li::after { content: ""; position: absolute; left: 13px; top: 24px; bottom: 0; width: 2px; background: var(--line); }
+.steps li:last-child::after { display: none; }
+.steps b { display: block; font-size: 15.5px; }
+.steps .when { font-family: var(--pixel); font-weight: 700; font-size: 13px; color: var(--green); }
+.steps span { font-size: 14px; color: var(--ink-2); }
+
+/* ---------- FAQ ---------- */
+.faq { max-width: 820px; margin: 30px auto 0; }
+details { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 4px 22px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 700; padding: 16px 0; font-size: 16px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--pixel); color: var(--green); font-size: 20px; line-height: 1; }
+details[open] summary::after { content: "−"; }
+details p { color: var(--ink-2); font-size: 15px; padding-bottom: 14px; margin: 0; }
+
+/* ---------- 마무리 ---------- */
+.final { background: linear-gradient(170deg, var(--sky), var(--green-soft)); text-align: center; }
+.final img { width: 120px; height: 120px; object-fit: contain; margin: 0 auto 10px; }
+.final h2 { margin-bottom: 10px; }
+footer { padding: 34px 0 50px; font-size: 13px; color: var(--muted); text-align: center; }
+footer p { margin: 2px 0; }
+
+@media (max-width: 960px) {
+  .topnav a:not(.btn) { display: none; }
+  .hero .wrap { grid-template-columns: 1fr; min-height: 560px; }
+  .hero-bg::after { background: linear-gradient(180deg, #f4fbffee 0%, #f4fbffd9 55%, #f4fbff66 100%); }
+  .bubble { display: none; }
+  .stats, .mini-grid { grid-template-columns: repeat(2, 1fr); }
+  .cards3, .safe-grid, .demo, .plan, .feature, .feature.flip, .name-grid { grid-template-columns: 1fr; }
+  .name-plus { justify-self: center; }
+  .feature.flip .shot { order: 0; }
+  section { padding: 70px 0; }
+}
+@media (max-width: 560px) {
+  .stats, .mini-grid { grid-template-columns: 1fr; }
+  td:first-child { width: 45%; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="{{IMG:kiro}}" alt="" />카에루</a>
+    <nav class="topnav" aria-label="페이지 안내">
+      <a href="#name">이름의 뜻</a>
+      <a href="#problem">왜 필요한가</a>
+      <a href="#try">바로 체험</a>
+      <a href="#features">기능</a>
+      <a href="#roadmap">지금까지</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a class="btn primary" href="#try">바로 체험하기</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 히어로 -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-bg" role="img" aria-label="호수 위 작은 섬에 서 있는 개구리 캐릭터 키로가 인사하는 카에루 첫 화면"></div>
+    <div class="wrap">
+      <div>
+        <span class="tag">첫 직장 신입을 위한 AI 업무 비서</span>
+        <h1 id="heroTitle">"오늘 중으로~"<br />정말 급한 걸까요?<br /><em>키로</em>가 알려 드려요</h1>
+        <p class="sub">상사의 애매한 메시지 속뜻, 보내기 전 말실수, 메일 참조 배치, 회의 요약, 흩어진 링크 정리까지. 카에루는 신입이 혼자 끙끙대던 일을 <strong>말 한마디</strong>로 챙겨 주는 옆자리 선배입니다.</p>
+        <div class="cta">
+          <a class="btn primary" href="#try">지금 바로 체험해 보기</a>
+          <a class="btn ghost" href="#features">기능 둘러보기</a>
+        </div>
+      </div>
+    </div>
+    <div class="bubble" aria-hidden="true">"오늘 중으로"는<br />오늘 퇴근 전까지라는 뜻이에요.</div>
+  </section>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>25종</b><span>한국 직장 '지뢰 표현' 규칙</span></div>
+      <div class="stat"><b>8점 → 99점</b><span>최악의 신입 답장, 교정 후 안전 점수</span></div>
+      <div class="stat"><b>3.1초</b><span>11.6초 회의 녹음을 글자로 (내 컴퓨터 안에서)</span></div>
+      <div class="stat"><b>12가지</b><span>말 한마디로 부르는 업무 기능</span></div>
+    </div>
+  </div>
+
+  <!-- 이름 -->
+  <section id="name" class="name-sec" aria-labelledby="nameTitle">
+    <div class="wrap">
+      <p class="eyebrow">이름에 담은 뜻</p>
+      <h2 id="nameTitle">카에루(カエル)는<br />두 가지 뜻을 가진 말이에요</h2>
+      <div class="name-grid">
+        <div class="name-card">
+          <span class="jp" lang="ja">蛙</span>
+          <div><b>카에루 = 개구리</b><p>호수 위 작은 섬에서 신입을 맞이하는 개구리 비서 <strong>키로</strong>가 카에루의 얼굴입니다. 옆자리 선배처럼 슬쩍 알려 주는 친근한 존재를 그렸습니다.</p></div>
+        </div>
+        <div class="name-plus" aria-hidden="true">+</div>
+        <div class="name-card">
+          <span class="jp" lang="ja">帰る</span>
+          <div><b>카에루 = 집에 돌아가다</b><p>일본어에서 같은 소리로 '집에 돌아가다', 곧 <strong>퇴근</strong>을 뜻합니다. 애매한 메시지 한 줄에 15분씩 붙잡혀 있지 않고, 일은 잘 끝내고 제때 퇴근하자는 바람을 담았습니다.</p></div>
+        </div>
+      </div>
+      <p class="name-line">"고민은 개구리처럼 폴짝 넘기고, 오늘도 제때 <em>카에루</em>(퇴근)."</p>
+    </div>
+  </section>
+
+  <!-- 문제 -->
+  <section id="problem">
+    <div class="wrap">
+      <p class="eyebrow">왜 필요한가</p>
+      <h2>신입은 일보다 '말' 때문에<br />더 자주 멈춥니다</h2>
+      <p class="lead">첫 직장에서 가장 자주 하는 일은 메시지와 메일에 답하는 일입니다. 그런데 그 한 줄 한 줄이 시험처럼 느껴집니다.</p>
+
+      <div class="quote-box">
+        <p>답장 한 줄을 다 써 놓고도 "이거 무례하게 보이면 어떡하지?" 하며 15분씩 고민하다가 타이밍을 놓칩니다.</p>
+        <small>기획 단계에서 그린 사용자 '김신입(IT 기업 인턴 2주 차)'의 고민</small>
+      </div>
+
+      <div class="cards3">
+        <div class="card">
+          <span class="num">01 · 받은 말을 모르겠다</span>
+          <div class="msg">"아 네, 확인했습니다."</div>
+          <p>괜찮다는 뜻일까, 뭔가 빠졌다는 뜻일까? "급한 건 아니에요~"를 믿고 내일 해도 될까?</p>
+        </div>
+        <div class="card">
+          <span class="num">02 · 보낼 말이 무섭다</span>
+          <div class="msg">"넵! 바빠서 내일 드릴게요~ 수고하세요!"</div>
+          <p>이 답장, 팀장님께 보내도 될까? 거래처 메일에 팀장님은 받는 사람일까, 참조일까?</p>
+        </div>
+        <div class="card">
+          <span class="num">03 · 챙길 일이 흩어져 있다</span>
+          <div class="msg">"금요일까지 시안" · "다음 주 화 2시" · "이 링크 봐 둬요"</div>
+          <p>메일·슬랙·회의에 흩어진 마감과 자료를 하나라도 놓치면 신뢰를 잃습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 체험 -->
+  <section id="try" class="alt">
+    <div class="wrap">
+      <p class="eyebrow">30초 체험</p>
+      <h2>내 답장, 팀장님께 보내도 될까요?</h2>
+      <p class="lead">아래 답장을 그대로 검사해 보거나 직접 써 보세요. 카에루 앱에 들어간 <strong>실제 지뢰 규칙</strong>으로 이 페이지 안에서 바로 검사합니다. 입력한 글은 어디로도 전송되지 않습니다.</p>
+
+      <div class="demo">
+        <div class="panel">
+          <label for="draft">팀장님께 보낼 메일 답장</label>
+          <textarea id="draft">넵 팀장님 확인했습니다! 제가 오늘 좀 바빠서 내일 드릴게요~ 혹시 모르니까 일단 보내드려요. 수고하세요!</textarea>
+          <div class="demo-actions">
+            <button class="btn primary" type="button" id="checkBtn">보내기 전 검사하기</button>
+            <button class="chip" type="button" data-sample="넵 알겠습니다 ㅎㅎ 근데 그건 좀 아닌 것 같아요. 수고하세요~">예시 2</button>
+            <button class="chip" type="button" data-sample="안녕하세요 팀장님. 요청하신 자료는 내일 오전 10시까지 전달드려도 괜찮을까요? 감사합니다.">잘 쓴 답장</button>
+          </div>
+        </div>
+        <div class="panel" aria-live="polite">
+          <div class="score-row">
+            <div id="score" class="score">--</div>
+            <div><strong id="scoreLabel">검사 결과</strong><br /><small>체험용 간이 점수 · 앱에서는 AI가 문맥까지 봅니다</small></div>
+          </div>
+          <div id="marked" class="marked demo-empty">왼쪽 버튼을 누르면 위험한 표현에 밑줄이 그어져요.</div>
+          <div id="mines"></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">앱에서는 받은 사람(팀장·사수·동료·거래처)과 채널(메일·슬랙)에 따라 규칙이 달라지고, AI가 문장 전체를 자연스럽게 고친 교정본과 비교까지 보여 줍니다.</p>
+    </div>
+  </section>
+
+  <!-- 기능 -->
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow">기능</p>
+      <h2>기능을 찾아다니지 마세요.<br />키로에게 말로 시키세요</h2>
+      <p class="lead">"내일 오후 3시 회의 잡아줘", "받은 메일에 답장 초안 써줘", "이 링크 정리해줘". 카에루의 중심은 메뉴가 아니라 AI 비서 키로입니다. 키로가 알맞은 기능을 골라 바로 실행합니다.</p>
+
+      <div class="feature">
+        <div>
+          <span class="k">답장 코치</span>
+          <h3>속뜻은 풀고,<br />말실수는 보내기 전에</h3>
+          <p>받은 메시지의 겉 어조와 실제 긴급도를 나눠 보여 주고, 바로 쓸 답장 3가지를 제안합니다. 내가 쓴 답장은 지뢰 표현에 밑줄을 긋고 교정본과 비교해 줍니다.</p>
+          <ul>
+            <li>"편하실 때~"가 실제로는 오늘 퇴근 전 마감이라는 신호인지 판단</li>
+            <li>한국 직장 금기 표현 25종을 즉시 탐지, AI가 문맥까지 교정</li>
+            <li>자주 밟은 지뢰는 '실수 노트'에 모아 스스로 고쳐 가기</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="{{IMG:coach}}" alt="답장 코치 화면: 교정 전 18점, 교정 후 99점과 글 구조 점검 결과" loading="lazy" /></div>
+      </div>
+
+      <div class="feature flip">
+        <div>
+          <span class="k">새 메일 쓰기 코치</span>
+          <h3>받는 사람·참조·숨은참조,<br />헷갈리지 않게</h3>
+          <p>거래처 메일의 받는 사람에 우리 팀장님을 넣었다면 참조로 옮기라고, 협력사 여러 곳 주소가 서로 보이면 숨은참조로 옮기라고 알려 줍니다.</p>
+          <ul>
+            <li>상급자·거래처 순서에 맞춘 인사말과 호칭</li>
+            <li>[시안 전달]·[협조 요청] 같은 제목 말머리 추천</li>
+            <li>"첨부드립니다"라고 쓰고 빠뜨린 파일 경고</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="{{IMG:compose}}" alt="새 메일 쓰기 코치 화면: 공유용 상사가 받는 사람에 있다는 경고" loading="lazy" /></div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <span class="k">회의 녹음 · 요약</span>
+          <h3>녹음 버튼 하나로<br />결정사항과 내 할 일까지</h3>
+          <p>회의를 녹음하면 말이 글자로 적히고, 끝나면 요약·결정사항·할 일·일정을 정리합니다. "금요일까지 시안 제출"은 캘린더 일정 후보로 바로 등록됩니다.</p>
+          <ul>
+            <li>휴대폰 녹음 파일(m4a·mp3)도 글자로 변환</li>
+            <li>음성 인식은 내 컴퓨터 안에서만 실행, 원본 녹음은 변환 후 바로 삭제</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="{{IMG:meeting}}" alt="회의 녹음 화면: 녹음 버튼, 실시간 받아쓰기, 녹음 파일 올리기" loading="lazy" /></div>
+      </div>
+
+      <div class="feature flip">
+        <div>
+          <span class="k">링크 자료함 · 신규</span>
+          <h3>"이 링크 봐 둬요"<br />이제 흘려보내지 않아요</h3>
+          <p>사수가 보낸 가이드, 회의에서 나온 기사, 참고하라는 툴 소개 링크를 키로에게 보내기만 하세요. 페이지를 직접 읽고 요약·핵심 3줄·카테고리·태그를 붙여 한곳에 모아 둡니다.</p>
+          <ul>
+            <li>여러 링크를 한 번에, 업무 참고·개발·디자인·채용 등으로 자동 분류</li>
+            <li>"저장한 링크 중에 회의록 가이드 보여줘"로 바로 찾기</li>
+          </ul>
+          <div class="example">키로야, 이 링크 정리해줘 https://… 팀 문서 정리 참고</div>
+        </div>
+        <div class="shot"><img src="{{IMG:chatlink}}" alt="AI 비서 대화 화면: 링크를 읽고 업무 참고 카테고리로 정리한 카드" loading="lazy" /></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini"><h4>아침 8시 30분 브리핑</h4><p>어제부터 온 메일·슬랙과 오늘 일정을 급한 순서로 모아 알려 줘요. 광고·인증 메일은 이미 걸러져 있어요.</p></div>
+        <div class="mini"><h4>근거 있는 답장 초안</h4><p>받은 메일에 답하기 전 내 드라이브 문서·이전 메일·캘린더를 찾아 출처와 함께 초안을 써요.</p></div>
+        <div class="mini"><h4>캘린더 자동 등록</h4><p>대화·메일 속 "다음 주 화요일 2시"를 찾아 일정 후보로 보여 주고 Google 캘린더에 넣어요.</p></div>
+        <div class="mini"><h4>드라이브 정리</h4><p>AI가 폴더 정리 계획을 먼저 보여 주고, 확인한 뒤에만 옮겨요. 삭제는 하지 않고 되돌릴 수 있어요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 비교 -->
+  <section class="alt">
+    <div class="wrap">
+      <p class="eyebrow">무엇이 다른가</p>
+      <h2>"그냥 ChatGPT에 물어보면 안 되나요?"</h2>
+      <p class="lead">범용 AI 채팅은 똑똑하지만, 신입의 업무 흐름 안에 있지 않습니다.</p>
+      <table>
+        <thead><tr><th scope="col">AI 채팅에 붙여넣기</th><th scope="col">카에루</th></tr></thead>
+        <tbody>
+          <tr><td>긴 설명을 읽고 내 문장과 직접 비교해야 한다</td><td>내 문장 위에 위험한 표현을 밑줄로, 고친 부분은 비교로 바로 보여 준다</td></tr>
+          <tr><td>매번 "상대가 팀장이고 메일이에요"를 설명해야 한다</td><td>보낸 사람 관계·채널·이름·제목까지 읽고 답한다</td></tr>
+          <tr><td>내 메일·문서·일정을 모른다</td><td>내 드라이브·이전 메일·캘린더를 찾아 근거로 쓰고 출처를 보여 준다</td></tr>
+          <tr><td>답을 받은 뒤 복사·붙여넣기·발송은 내 몫</td><td>초안 선택 → 고치기 → 검수 → 발송까지 한 화면에서</td></tr>
+          <tr><td>인터넷·AI가 안 되면 아무것도 못 한다</td><td>지뢰 규칙 25종은 AI 없이도 즉시 동작한다</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 안전 -->
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">안심하고 쓰도록</p>
+      <h2>내 메일과 문서는<br />내 컴퓨터에</h2>
+      <p class="lead">업무 메일·문서·일정을 다루는 도구라, "실수로 무언가를 망가뜨리지 않는 것"을 기능만큼 중요하게 설계했습니다.</p>
+      <div class="safe-grid">
+        <div class="safe"><h4>내 컴퓨터에 저장</h4><p>계정 연결 정보는 이 컴퓨터에만 저장됩니다. 카에루 회사 서버로 내 메일을 모으지 않습니다.</p></div>
+        <div class="safe"><h4>음성은 밖으로 안 나가요</h4><p>회의 녹음은 컴퓨터 안에서 글자로 바꾸고, 원본 녹음은 변환이 끝나면 바로 지웁니다.</p></div>
+        <div class="safe"><h4>되돌릴 수 없는 일은 먼저 묻기</h4><p>메일 발송·드라이브 정리는 내용과 계획을 먼저 보여 주고, 확인한 뒤에만 실행합니다. 파일 삭제는 하지 않습니다.</p></div>
+        <div class="safe"><h4>지어내지 않는 AI</h4><p>답장 초안은 찾은 자료만 근거로 쓰고 출처를 보여 줍니다. 자료에 없는 날짜·숫자·약속은 쓰지 않도록 막습니다.</p></div>
+        <div class="safe"><h4>쓰던 AI 구독 그대로</h4><p>별도 API 키 없이 이미 쓰는 Claude·Kiro·Codex 구독 계정을 연결해 씁니다.</p></div>
+        <div class="safe"><h4>사내망은 읽지 않아요</h4><p>링크 자료함은 공개 웹페이지만 읽고, 내 컴퓨터·사내망 주소는 읽지 않도록 막아 두었습니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 확인한 것 + 계획 -->
+  <section id="roadmap" class="alt">
+    <div class="wrap">
+      <p class="eyebrow">지금 어디까지 왔나</p>
+      <h2>실제 계정으로 확인했고,<br />이렇게 더 키워 갑니다</h2>
+      <p class="lead">카에루는 실제 Gmail·Google 드라이브·Google 캘린더·Slack 계정과 Claude AI를 연결해 주요 기능이 동작하는 것을 확인한 데스크톱·웹 앱입니다.</p>
+      <div class="plan">
+        <div class="panel">
+          <h3>실제로 확인한 것</h3>
+          <ul class="checks">
+            <li><b>자동 테스트 139개</b> 전부 통과</li>
+            <li><b>받은 메일 12통</b> 분류 · 광고·자동 발송 메일 자동 숨김</li>
+            <li><b>메일 답장 초안</b>에 드라이브 문서·캘린더를 근거로 표시</li>
+            <li><b>회의 녹음 11.6초</b>를 내 컴퓨터 안에서 <b>3.1초</b>에 글자로</li>
+            <li><b>링크 3개</b>를 약 7.5초에 영상·개발·채용으로 나눠 정리</li>
+            <li>AI 비서에게 시킨 <b>요청 14종</b> 모두 알맞은 기능으로 연결</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>앞으로의 계획</h3>
+          <ol class="steps">
+            <li><span class="when">지금</span><b>해커톤 버전 완성</b><span>AI 비서, 답장·메일 코치, 회의 녹음, 캘린더, 브리핑, 링크 자료함</span></li>
+            <li><span class="when">다음</span><b>신입·인턴 사용자 시험</b><span>실제 신입과 함께 고민 시간과 실수가 얼마나 줄었는지 측정하고 개선</span></li>
+            <li><span class="when">그다음</span><b>누구나 쓰는 정식 버전</b><span>Google 앱 보안 심사, 실제 회의 음성 정확도 향상, Windows 지원</span></li>
+            <li><span class="when">이후</span><b>팀과 함께 쓰기</b><span>입사 동기·팀 단위로 공유하는 회사어 사전과 온보딩 자료</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">자주 묻는 질문</p>
+        <h2>궁금한 점</h2>
+      </div>
+      <div class="faq">
+        <details><summary>어떤 컴퓨터에서 쓸 수 있나요?</summary><p>지금은 macOS 데스크톱 앱과 웹 브라우저(Chrome·Edge·Safari)에서 동작합니다. Windows 지원은 다음 단계로 준비하고 있습니다.</p></details>
+        <details><summary>AI를 쓰려면 따로 돈을 내야 하나요?</summary><p>이미 쓰고 있는 Claude·Kiro·Codex 구독 계정을 연결해 씁니다. AI를 연결하지 않아도 지뢰 표현 검사, 메일 쓰기 점검, 일정 찾기 같은 기본 기능은 규칙 엔진으로 동작합니다.</p></details>
+        <details><summary>회사 메일을 연결해도 안전한가요?</summary><p>계정 연결 정보와 데이터는 사용자 컴퓨터에만 저장되고, 카에루가 따로 모으지 않습니다. 메일 발송과 드라이브 정리는 항상 내용을 먼저 보여 주고 확인을 받습니다. 회사 보안 정책상 외부 앱 연결이 막혀 있다면 메일 내용을 붙여넣어 쓰는 방식으로도 이용할 수 있습니다.</p></details>
+        <details><summary>회의를 녹음하면 음성이 어딘가로 전송되나요?</summary><p>아니요. 음성 인식은 사용자 컴퓨터 안에서 실행하고, 원본 녹음은 글자로 바꾼 뒤 바로 지웁니다. 회의 녹음 전에는 참석자에게 동의를 구해 주세요.</p></details>
+        <details><summary>신입이 아니어도 쓸 수 있나요?</summary><p>네. 메일 참조 배치, 첨부 누락 경고, 회의 요약, 링크 정리는 연차와 상관없이 유용합니다. 다만 표현과 예시는 첫 직장 신입·인턴의 눈높이에 맞춰 만들었습니다.</p></details>
+        <details><summary>인터넷이나 AI가 안 되면 못 쓰나요?</summary><p>지뢰 표현 검사, 메일 받는 사람 점검, 일정 찾기는 규칙 엔진으로 AI 없이도 바로 동작합니다. AI를 연결하면 문맥을 읽은 해독과 자연스러운 교정, 근거 있는 답장 초안까지 쓸 수 있습니다.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <img src="{{IMG:kiro}}" alt="개구리 캐릭터 키로" />
+      <h2>"이렇게 보내도 될까?"<br />이제 혼자 고민하지 마세요</h2>
+      <p class="lead" style="margin:0 auto 10px">카에루는 옆자리 선배처럼 슬쩍 알려 주는 AI 업무 비서입니다.</p>
+      <p class="note" style="margin:0 auto 26px">카에루(カエル)는 일본어로 '개구리'이자 '집에 돌아가다'라는 뜻이에요. 고민은 줄이고, 일은 잘 끝내고, 제때 퇴근하길 바라는 마음을 담았습니다.</p>
+      <a class="btn primary" href="#try">지금 바로 체험해 보기</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>카에루 (Kaeru) · NXT CLOUD Kiro 해커톤 「첫 직장」 트랙 출품작</p>
+    <p>화면은 체험 데이터로 촬영했습니다. 측정값은 개발 환경에서 잰 값이며 사용 환경에 따라 다를 수 있습니다.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const RULES = {{RULES}};
+  const $ = (id) => document.getElementById(id);
+  const compiled = [];
+  for (const r of RULES) {
+    try { compiled.push({ ...r, re: new RegExp(r.p, r.fl || "g") }); } catch (e) { /* 브라우저가 못 읽는 규칙은 건너뛴다 */ }
+  }
+
+  function scan(text) {
+    const found = [];
+    for (const r of compiled) {
+      r.re.lastIndex = 0;
+      const hits = [...text.matchAll(r.re)].filter((m) => m[0].trim());
+      if (hits.length < (r.n || 1)) continue;
+      for (const m of hits) found.push({ start: m.index, end: m.index + m[0].length, text: m[0], rule: r });
+    }
+    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    const spans = [];
+    for (const f of found) {
+      if (spans.length && f.start < spans[spans.length - 1].end) continue;
+      spans.push(f);
+    }
+    return spans;
+  }
+
+  function render() {
+    const text = $("draft").value;
+    const spans = scan(text);
+    const penalty = spans.reduce((sum, s) => sum + (s.rule.s === "high" ? 22 : 12), 0);
+    const score = text.trim() ? Math.max(5, 100 - penalty) : 0;
+    const el = $("score");
+    el.textContent = text.trim() ? `${score}점` : "--";
+    el.className = "score " + (score >= 85 ? "good" : score >= 60 ? "mid" : "bad");
+    $("scoreLabel").textContent = !text.trim() ? "답장을 입력해 주세요" : spans.length ? `고칠 표현 ${spans.length}건` : "이대로 보내도 좋아요";
+
+    const marked = $("marked");
+    marked.classList.remove("demo-empty");
+    marked.textContent = "";
+    let at = 0;
+    for (const s of spans) {
+      marked.append(text.slice(at, s.start));
+      const m = document.createElement("mark");
+      if (s.rule.s !== "high") m.className = "medium";
+      m.textContent = s.text;
+      m.title = s.rule.c;
+      marked.append(m);
+      at = s.end;
+    }
+    marked.append(text.slice(at));
+
+    const box = $("mines");
+    box.textContent = "";
+    const seen = new Set();
+    for (const s of spans) {
+      if (seen.has(s.rule.c)) continue;
+      seen.add(s.rule.c);
+      const d = document.createElement("div");
+      d.className = "mine" + (s.rule.s === "high" ? "" : " medium");
+      const b = document.createElement("b"); b.textContent = `“${s.text.trim()}” · ${s.rule.c}`;
+      const sp = document.createElement("span"); sp.textContent = s.rule.r;
+      const em = document.createElement("em"); em.textContent = `→ ${s.rule.f}`;
+      d.append(b, sp, em);
+      box.append(d);
+    }
+  }
+
+  $("checkBtn").addEventListener("click", render);
+  document.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", () => { $("draft").value = b.dataset.sample; render(); }));
+})();
+</script>
+</body>
+</html>

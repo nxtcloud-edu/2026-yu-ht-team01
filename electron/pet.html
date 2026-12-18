@@ -12,11 +12,26 @@
  #opi.held{cursor:grabbing}
  #opi.held img{top:-9px}
  #opi.held::before{opacity:.35}
+ #opi[data-motion="fall"]::before{opacity:0}
+ #motion{display:none;position:absolute;inset:0;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #14280d3b);pointer-events:none}
+ #opi[data-motion] img{visibility:hidden}
+ #opi[data-motion] #motion{display:block}
+ #stars{display:none;position:absolute;right:1px;top:32px;width:67px;height:30px;pointer-events:none;color:#ffd142;text-shadow:0 0 2px #886019,1px 2px 2px #603b2266}
+ #opi[data-motion="dazed"] #stars{display:block;animation:appear 2.6s ease both}
+ #stars span{position:absolute;left:var(--offset);top:9px;font-size:15px;animation:orbit .92s ease-in-out infinite alternate;animation-delay:var(--delay)}
+ @keyframes orbit{from{transform:translate(-8px,8px) scale(.64) rotate(-30deg);opacity:.6}to{transform:translate(10px,-5px) scale(1.18) rotate(35deg);opacity:1}}
+ @keyframes appear{0%,9%,100%{opacity:0}24%,74%{opacity:1}}
+ @media(prefers-reduced-motion:reduce){#opi[data-motion="dazed"] #stars,#stars span{animation:none}}
+ #note[data-impact]{background:#fff4cf;border-color:#f2d58b;color:#5a401a;pointer-events:none}
  #note{position:absolute;top:6px;transform:translateX(-50%);font-size:12px;color:#204129;border:1px solid #cce0b5;line-height:1.4;white-space:nowrap;font-weight:700;background:#f9fff3;padding:6px 11px;border-radius:14px;box-shadow:0 3px 9px #0a180c1f}
 </style>
 <body>
 <div id="note" hidden role="status"></div>
-<div id="opi" role="button" aria-label="오피스랭 열기"><img alt="" draggable="false" src="../static/pet/idle.webp"></div>
+<div id="opi" role="button" aria-label="카에루 열기">
+  <img alt="" draggable="false" src="../static/pet/idle.webp">
+  <div id="motion" aria-hidden="true"></div>
+  <div id="stars" aria-hidden="true"><span style="--offset:0px;--delay:-.1s">✦</span><span style="--offset:23px;--delay:-.5s">✦</span><span style="--offset:45px;--delay:-.8s">✦</span></div>
+</div>
 <script src="walk.js"></script>
 </body>
 </html>

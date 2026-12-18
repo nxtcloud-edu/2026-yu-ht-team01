@@ -12,7 +12,6 @@ from typing import Any, Callable
 
 from .ai_provider import ProviderUnavailableError
 from .calendar_service import extract_events, parse_date
-from .customizer import customize as customize_ui
 from .glossary import list_glossary
 from .meeting import summarize as summarize_meeting
 
@@ -76,16 +75,14 @@ FEATURES = [
     # 설정
     {"id": "integrations", "group": "setup", "view": "integrations", "title": "계정 연결",
      "desc": "Google(메일·드라이브)과 Slack을 로그인 한 번으로 연결해요.", "example": "연동 설정 열어줘"},
-    {"id": "customize", "group": "setup", "view": "customize", "title": "화면 꾸미기",
-     "desc": "색, 글씨 크기, 배치를 말로 바꿔요. 작은 봇(키로)도 켜고 끌 수 있어요.", "example": "글씨 크게 하고 다크 모드로 바꿔줘"},
 ]
 
 TOOLS = (
     "add_event", "list_schedule", "briefing", "decode_message", "check_draft", "draft_reply",
-    "summarize_meeting", "organize_drive", "save_links", "list_links", "glossary", "open_view", "customize", "help", "chat",
+    "summarize_meeting", "organize_drive", "save_links", "list_links", "glossary", "open_view", "set_theme", "help", "chat",
 )
 
-SYSTEM_PROMPT = """당신은 신입사원의 업무 비서 '오피스랭'입니다. 사용자의 말을 읽고 알맞은 도구 하나를 골라 JSON 객체 하나만 출력하세요.
+SYSTEM_PROMPT = """당신은 신입사원의 업무 비서 '카에루'입니다. 사용자의 말을 읽고 알맞은 도구 하나를 골라 JSON 객체 하나만 출력하세요.
 {"tool": "도구이름", "args": {...}, "reply": "사용자에게 건넬 한두 문장(존댓말, 친근하게)"}
 
 도구:
@@ -101,7 +98,7 @@ SYSTEM_PROMPT = """당신은 신입사원의 업무 비서 '오피스랭'입니�
 - list_links: 저장해 둔 링크 찾기·보기. args={"query":"검색어(없으면 '')","category":"카테고리(없으면 '')"}
 - glossary: 회사어 뜻 검색. args={"query":"표현"}
 - open_view: 화면 열기("캘린더 켜줘", "새 창으로 메일 열어줘" 등). 새 창/따로 창을 원하면 args에 "window":true. args={"view":"today|coach|meeting|calendar|compose|glossary|slack|mail|drive|links|integrations|notes"}
-- customize: 화면 색·글씨·배치 꾸미기. args={"message":"요청 원문"}
+- set_theme: 낮/밤(라이트/다크) 화면 테마 바꾸기. args={"theme":"dark|light"}
 - help: 무엇을 할 수 있는지, 기능·사용법 안내 요청. args={}
 - chat: 위 어디에도 맞지 않는 질문·인사·직장 고민 상담. args={} 이고 reply에 답을 직접 쓰기.
 
@@ -217,9 +214,9 @@ class Assistant:
                 if re.search(pat, text):
                     return {"tool": "open_view", "args": {"view": view}}
         has_cue = bool(re.search(r"오늘|내일|모레|[월화수목금토일]요일|\d+\s*시|\d+월\s*\d+일|다음\s*주", text))
-        pet_toggle = re.search(r"펫|마스코트|캐릭터|키로(?!톤)|버디", text) and re.search(r"숨겨|숨기|꺼\s*줘|끄기|보여|켜\s*줘|다시\s*불러", text)
-        if (re.search(r"다크|라이트|글씨|글자|색(?:으로|깔)|테마|꾸며|배치|숨겨|탭", text) or pet_toggle) and not body:
-            return {"tool": "customize", "args": {"message": text}}
+        if re.search(r"다크|라이트|밤\s*모드|낮\s*모드|어둡게|밝게", text) and len(text) < 40 and not body:
+            dark = bool(re.search(r"다크|밤|어둡", text)) and not re.search(r"(?:다크|밤)\s*(?:모드)?\s*(?:꺼|끄|해제)", text)
+            return {"tool": "set_theme", "args": {"theme": "dark" if dark else "light"}}
         if re.search(r"브리핑|오늘\s*(?:뭐|무슨|할\s*일)|할\s*일\s*(?:알려|뭐)|어제.*(?:연락|메일)|새로\s*온", text):
             return {"tool": "briefing", "args": {}}
         if has_cue and re.search(r"잡아|추가|등록|넣어|만들어|예약|기억", text):
@@ -258,7 +255,7 @@ class Assistant:
     def _t_chat(self, args, original, ui, now):
         return {
             "reply": "이런 걸 말로 시켜 보세요. “내일 오후 3시 회의 잡아줘”, “오늘 뭐 해야 해?”, “이 메시지 무슨 뜻이야: …”, "
-                     "“김팀장 메일 답장 초안 써줘”, “다크 모드로 바꿔줘”.",
+                     "“김팀장 메일 답장 초안 써줘”, “이 링크 정리해줘 https://…”.",
             "cards": [],
         }
 
@@ -428,6 +425,11 @@ class Assistant:
             return {"reply": "사전에서 찾지 못했어요. 그 표현이 들어간 메시지를 붙여넣어 주시면 속뜻을 풀어 드릴게요.", "cards": []}
         return {"reply": f"사전에서 {len(items)}개를 찾았어요.", "cards": [{"type": "glossary", "items": items}]}
 
+    def _t_set_theme(self, args, original, ui, now):
+        theme = "dark" if args.get("theme") == "dark" else "light"
+        return {"reply": "밤 테마(다크 모드)로 바꿨어요." if theme == "dark" else "낮 테마(라이트 모드)로 바꿨어요.",
+                "cards": [], "ui": {"theme": theme}}
+
     def _t_open_view(self, args, original, ui, now):
         view = args.get("view") if args.get("view") in VIEWS else "today"
         popup = bool(args.get("window")) or bool(re.search(r"새\s*창|별도\s*창|따로\s*창|팝업|분리", original))
@@ -435,6 +437,3 @@ class Assistant:
         return {"reply": f"{VIEW_NAMES[view]} 화면을 {where}열게요.",
                 "cards": [{"type": "view", "view": view, "label": VIEW_NAMES[view], "window": popup}]}
 
-    def _t_customize(self, args, original, ui, now):
-        res = customize_ui(str(args.get("message") or original), ui, self.provider_fn())
-        return {"reply": res["reply"], "cards": [], "ui": res["settings"]}

@@ -79,10 +79,11 @@ class AssistantRuleTests(unittest.TestCase):
         self.assertEqual(r["tool"], "check_draft")
         self.assertTrue(r["cards"][0]["mines"])
 
-    def test_customize_returns_ui(self):
-        r = self.ask("다크 모드로 바꿔줘", ui={})
-        self.assertEqual(r["tool"], "customize")
-        self.assertEqual(r["ui"]["theme"], "dark")
+    def test_theme_by_voice(self):
+        r = self.ask("다크 모드로 바꿔줘")
+        self.assertEqual((r["tool"], r["ui"]), ("set_theme", {"theme": "dark"}))
+        self.assertEqual(self.ask("라이트 모드로 해줘")["ui"], {"theme": "light"})
+        self.assertEqual(self.ask("다크 모드 꺼줘")["ui"], {"theme": "light"})
 
     def test_open_view_and_chat(self):
         self.assertEqual(self.ask("회의 녹음 시작할래")["cards"][0]["view"], "meeting")
@@ -147,7 +148,7 @@ class HelpTests(unittest.TestCase):
         self.assertEqual(r["tool"], "help")
         self.assertEqual(r["cards"][0]["type"], "features")
         for f in FEATURES:
-            self.assertTrue(f["view"] in VIEWS or f["view"] == "customize", f["id"])
+            self.assertTrue(f["view"] in VIEWS, f["id"])
             self.assertTrue(f["example"] and f["desc"])
 
     def test_help_not_triggered_by_real_requests(self):
@@ -161,8 +162,3 @@ class PetNameTests(unittest.TestCase):
         self.assertEqual(a.handle("키로, 내일 오후 3시에 주간 회의 잡아줘", now=NOW)["tool"], "add_event")
         self.assertEqual(a.handle("키로야 오늘 뭐 해야 해?", now=NOW)["tool"], "briefing")
 
-    def test_pet_toggle_by_name(self):
-        a, _ = make(_Off())
-        r = a.handle("키로 숨겨줘", now=NOW, ui={})
-        self.assertEqual(r["tool"], "customize")
-        self.assertFalse(r["ui"]["pet"])

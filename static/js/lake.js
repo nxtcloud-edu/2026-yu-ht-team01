@@ -2,6 +2,7 @@
 const home = document.getElementById("viewAssistant");
 const stage = document.getElementById("playground");
 const target = document.getElementById("greetPet");
+const motionMenu = document.getElementById("kiroMotions");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const seoul = [37.5665, 126.9780];
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -24,18 +25,39 @@ function daylight(now) {
   };
 }
 
+const restMotions = [];
 let world;
 let active = false;
 let minuteTimer;
 let animation;
-let poseStart = 0;
-let pose = "Idle";
+let restTimer;
+let motion = "Idle";
+let motionTime = 0;
+let restIndex = 0;
+
+function scheduleRest() {
+  clearTimeout(restTimer);
+  if (!world || !active || reducedMotion.matches || !restMotions.length) return;
+  restTimer = setTimeout(() => {
+    if (motionMenu.open || document.activeElement?.id === "aiInput") {
+      scheduleRest();
+      return;
+    }
+    const name = restMotions[restIndex++ % restMotions.length];
+    react(name);
+  }, restIndex === 0 ? 9500 : 29000);
+}
 
 function refresh() {
   clearTimeout(minuteTimer);
+  const wasActive = active;
   active = !document.hidden && stage.clientWidth > 0 && stage.clientHeight > 0;
   if (!active) {
     cancelAnimationFrame(animation);
+    clearTimeout(restTimer);
+    motionMenu.open = false;
+    motion = "Idle";
+    motionTime = 0;
     return;
   }
   const now = new Date();
@@ -46,25 +68,66 @@ function refresh() {
     stage.style.setProperty("--sun-x", light.x * 100 + "%");
     stage.style.setProperty("--sun-y", light.y * 100 + "%");
     stage.style.setProperty("--sun-visible", Number(light.visible));
+  } else {
+    world.update(light);
+    world.draw(motion, motionTime);
   }
-  world?.update(light);
+  if (!wasActive) {
+    scheduleRest();
+    startIdle();
+  }
   minuteTimer = setTimeout(refresh, 60000 - now.getTime() % 60000);
 }
 
-function react(name) {
-  if (!active || !world) return;
+// Idle loops at ~30fps so Kiro keeps breathing instead of standing like a statue.
+function startIdle() {
   cancelAnimationFrame(animation);
-  pose = name;
-  poseStart = performance.now();
-  const frame = (time) => {
-    if (!active) return;
-    const elapsed = (time - poseStart) / 1000;
-    const finished = elapsed > (pose === "ThumbsUp" ? 2.6 : 1.3);
-    if (finished) pose = "Idle";
-    world.draw(pose, reducedMotion.matches ? 1.24 : elapsed);
-    if (!finished) animation = requestAnimationFrame(frame);
+  if (!world || !active || reducedMotion.matches) return;
+  const begin = performance.now();
+  let last = 0;
+  const frame = (now) => {
+    animation = requestAnimationFrame(frame);
+    if (now - last < 33) return;
+    last = now;
+    motion = "Idle";
+    motionTime = ((now - begin) / 1000) % world.duration("Idle");
+    world.draw(motion, motionTime);
   };
-  frame(poseStart);
+  animation = requestAnimationFrame(frame);
+}
+
+function react(name) {
+  if (!active || !world || !stage.classList.contains("is-rendered")) return;
+  const duration = world.duration(name);
+  if (!duration) {
+    scheduleRest();
+    return;
+  }
+  cancelAnimationFrame(animation);
+  clearTimeout(restTimer);
+  motion = name;
+  if (reducedMotion.matches) {
+    motionTime = name === "ThumbsUp" ? duration * .5 : duration * .47;
+    world.draw(motion, motionTime);
+    return;
+  }
+  const hold = 0;
+  const start = performance.now();
+  const frame = (now) => {
+    const elapsed = (now - start) / 1000;
+    if (elapsed >= duration + hold) {
+      motion = "Idle";
+      motionTime = 0;
+      world.draw(motion, motionTime);
+      scheduleRest();
+      startIdle();
+      return;
+    }
+    motionTime = Math.min(elapsed, duration);
+    world.draw(motion, motionTime);
+    animation = requestAnimationFrame(frame);
+  };
+  frame(start);
 }
 
 async function createWorld() {
@@ -79,12 +142,14 @@ async function createWorld() {
   const camera = new THREE.OrthographicCamera(-1, 1, .5, -.5, .1, 10);
   camera.position.z = 3;
 
-  const model = await new GLTFLoader().loadAsync("/static/lake/kiro.glb");
+  // Tripo-rigged Kiro by default; add ?kiro=v2 to compare with the hand-keyed version.
+  const legacy = new URLSearchParams(location.search).get("kiro") === "v2";
+  const model = await new GLTFLoader().loadAsync(legacy ? "/static/lake/kiro_v2.glb" : "/static/lake/kiro_tripo.glb");
   const island = new THREE.Group();
   island.rotation.x = .135;
   island.position.y = -.11;
   island.add(model.scene);
-  model.scene.rotation.y = -.13;
+  model.scene.rotation.y = legacy ? -.13 : -Math.PI / 2 - .13;
   model.scene.traverse((part) => {
     if (part.isMesh) {
       part.castShadow = true;
@@ -93,7 +158,7 @@ async function createWorld() {
   });
 
   const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(.6, 64),
+    new THREE.CircleGeometry(.68, 64),
     new THREE.ShadowMaterial({ color: 0x163a24, opacity: .38 })
   );
   ground.rotation.x = -Math.PI / 2;
@@ -147,15 +212,34 @@ async function createWorld() {
 
   const mixer = new THREE.AnimationMixer(model.scene);
   const actions = new Map(model.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
+  // Menu names that the Tripo set does not ship map to the closest clip.
+  for (const [name, from] of Object.entries({ Lie: "Sit", Dazed: "Surprised" })) {
+    if (!actions.has(name) && actions.has(from)) actions.set(name, actions.get(from));
+  }
   let current;
+  let previous;
+  let fadeStart = 0;
   function draw(name, seconds) {
     const action = actions.get(name);
     if (current !== action) {
-      current?.stop();
+      previous?.stop();
+      previous = current;
       current = action;
       action.play();
+      fadeStart = performance.now();
     }
     action.time = Math.min(seconds, action.getClip().duration - .001);
+    if (previous) {
+      const fade = clamp((performance.now() - fadeStart) / 200);
+      if (fade >= 1) {
+        previous.stop();
+        previous = undefined;
+        action.setEffectiveWeight(1);
+      } else {
+        action.setEffectiveWeight(fade);
+        previous.setEffectiveWeight(1 - fade);
+      }
+    }
     mixer.update(0);
     renderer.render(scene, camera);
   }
@@ -182,33 +266,62 @@ async function createWorld() {
     fill.color.set(isNight ? 0xc8dcff : 0xfffaff);
     fill.intensity = isNight ? 1.35 : 1.95;
     ground.material.opacity = isNight ? .24 : .42;
-    draw("Idle", 0);
   }
   renderer.domElement.setAttribute("aria-hidden", "true");
-  renderer.domElement.addEventListener("webglcontextlost", () => { stage.classList.remove("is-rendered"); refresh(); });
-  renderer.domElement.addEventListener("webglcontextrestored", () => {
+  renderer.domElement.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    cancelAnimationFrame(animation);
+    clearTimeout(restTimer);
+    stage.classList.remove("is-rendered");
+    motionMenu.open = false;
+    motionMenu.hidden = true;
     refresh();
+  });
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
     stage.classList.add("is-rendered");
+    motionMenu.hidden = false;
+    refresh();
+    scheduleRest();
+    startIdle();
   });
   stage.append(renderer.domElement);
-  return { update, draw };
+  return { update, draw, duration: name => actions.get(name)?.getClip().duration };
 }
 
 new ResizeObserver(refresh).observe(stage);
 new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 document.addEventListener("visibilitychange", refresh);
 document.addEventListener("officelang:pet", ({ detail }) => {
-  if (detail.state === "happy") react("ThumbsUp");
 });
-document.addEventListener("officelang:result", () => {
-  if (document.body.classList.contains("celebrate")) react("ThumbsUp");
+motionMenu.addEventListener("click", (event) => {
+  const name = event.target.closest("[data-motion]")?.dataset.motion;
+  if (!name) return;
+  motionMenu.open = false;
+  motionMenu.querySelector("summary").focus({ preventScroll: true });
+  react(name);
 });
-target.addEventListener("pointerenter", () => {
-  if (!reducedMotion.matches && pose !== "ThumbsUp") react("Idle");
+document.addEventListener("click", (event) => {
+  if (!motionMenu.contains(event.target)) motionMenu.open = false;
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !motionMenu.open) return;
+  motionMenu.open = false;
+  event.preventDefault();
+  motionMenu.querySelector("summary").focus({ preventScroll: true });
+}, true);
+reducedMotion.addEventListener("change", () => {
+  cancelAnimationFrame(animation);
+  motion = "Idle";
+  motionTime = 0;
+  refresh();
+  scheduleRest();
 });
 refresh();
 createWorld().then((result) => {
   world = result;
-  refresh();
   stage.classList.add("is-rendered");
+  motionMenu.hidden = false;
+  refresh();
+  scheduleRest();
+  startIdle();
 }).catch((error) => console.warn("3D 키로 대신 기본 이미지를 표시합니다.", error));

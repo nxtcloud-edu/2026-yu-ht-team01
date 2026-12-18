@@ -1,7 +1,7 @@
 {
   "name": "officelang-desktop",
   "version": "0.1.0",
-  "description": "오피스랭(OfficeLang) — 인턴·신입 회사어 속뜻 해독 & 지뢰 탐지 Electron 데스크톱 앱",
+  "description": "카에루(Kaeru) — 인턴·신입 회사어 속뜻 해독 & 지뢰 탐지 Electron 데스크톱 앱",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

@@ -487,7 +487,7 @@ class GoogleService:
                 try:
                     addr = service._exchange_code(code, verifier, redirect_uri, client)
                     service._finish_auth(state, email_addr=addr)
-                    self._html(200, f"{addr} 계정을 연결했습니다. 이 창을 닫고 오피스랭 앱으로 돌아가 주세요.")
+                    self._html(200, f"{addr} 계정을 연결했습니다. 이 창을 닫고 카에루 앱으로 돌아가 주세요.")
                 except Exception as exc:
                     service._finish_auth(state, error=str(exc))
                     self._html(500, f"로그인 처리 중 오류가 발생했습니다: {exc}")
@@ -498,7 +498,7 @@ class GoogleService:
                     "<body style='font-family:-apple-system,sans-serif;background:#0b1120;color:#f1f5f9;"
                     "display:grid;place-items:center;height:100vh;margin:0'>"
                     "<div style='background:#121a2e;border:1px solid #24324f;border-radius:16px;padding:28px 32px;max-width:440px;text-align:center'>"
-                    "<h2 style='margin:0 0 10px;color:#3b82f6'>오피스랭 (OfficeLang)</h2>"
+                    "<h2 style='margin:0 0 10px;color:#3b82f6'>카에루 (Kaeru)</h2>"
                     f"<p style='margin:0;line-height:1.6'>{html.escape(message)}</p></div></body></html>"
                 ).encode("utf-8")
                 self.send_response(code)
@@ -929,7 +929,7 @@ class GoogleService:
 
     def create_calendar_event(self, ev: dict[str, Any], *, account: str = "") -> str:
         """앱 일정을 Google 기본 캘린더에 추가하고 Google 일정 ID를 돌려준다."""
-        body = {"summary": ev["title"], "description": "오피스랭에서 추가한 일정", **self._calendar_event_times(ev)}
+        body = {"summary": ev["title"], "description": "카에루에서 추가한 일정", **self._calendar_event_times(ev)}
         if ev.get("place"):
             body["location"] = ev["place"]
         res = self.http_json(CALENDAR_BASE, method="POST", headers=self._calendar_headers(account), data=body)

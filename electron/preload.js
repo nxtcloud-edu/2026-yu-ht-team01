@@ -1,4 +1,4 @@
-/* 오피스랭 Electron 프리로드 스크립트 (contextIsolation + sandbox 안전 브리지) */
+/* 카에루 Electron 프리로드 스크립트 (contextIsolation + sandbox 안전 브리지) */
 
 const { contextBridge, ipcRenderer } = require("electron");
 

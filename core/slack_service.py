@@ -72,7 +72,7 @@ def _post_webhook(url: str, payload: dict[str, Any]) -> None:
     req = urllib.request.Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "OfficeLang/0.2"},
+        headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "Kaeru/0.2"},
         method="POST",
     )
     try:
@@ -296,7 +296,7 @@ class SlackService:
                 try:
                     team = service._exchange_code((params.get("code") or [""])[0], redirect_uri, client)
                     service._finish_auth(state, team=team)
-                    self._html(200, f"Slack 워크스페이스 '{team}'을(를) 연결했습니다. 이 창을 닫고 오피스랭으로 돌아가 주세요.")
+                    self._html(200, f"Slack 워크스페이스 '{team}'을(를) 연결했습니다. 이 창을 닫고 카에루로 돌아가 주세요.")
                 except Exception as exc:  # noqa: BLE001
                     service._finish_auth(state, error=str(exc))
                     self._html(500, f"로그인 처리 중 오류가 발생했습니다: {exc}")
@@ -307,7 +307,7 @@ class SlackService:
                     "<body style='font-family:-apple-system,sans-serif;background:#faf8f5;color:#1f2430;"
                     "display:grid;place-items:center;height:100vh;margin:0'>"
                     "<div style='background:#fff;border:1px solid #ebe5dc;border-radius:20px;padding:28px 32px;max-width:440px;text-align:center'>"
-                    "<h2 style='margin:0 0 10px;color:#4f5bd5'>오피스랭</h2>"
+                    "<h2 style='margin:0 0 10px;color:#4f5bd5'>카에루</h2>"
                     f"<p style='margin:0;line-height:1.6'>{html.escape(message)}</p></div></body></html>"
                 ).encode("utf-8")
                 self.send_response(code)
@@ -520,7 +520,7 @@ class SlackService:
         now = datetime.datetime.now(KST).strftime("%H:%M")
         entry = {
             "ts": str(datetime.datetime.now().timestamp()),
-            "user": "나 (오피스랭 교정 발송)",
+            "user": "나 (카에루 교정 발송)",
             "senderRole": "self",
             "time": now,
             "text": cleaned,

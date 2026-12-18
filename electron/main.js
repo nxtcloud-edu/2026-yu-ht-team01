@@ -1,4 +1,4 @@
-/* 오피스랭(OfficeLang) Electron 메인 프로세스
+/* 카에루(Kaeru) Electron 메인 프로세스
  * - 로컬 Python 서버(server.py --no-browser --port 0)를 127.0.0.1 빈 포트로 자동 실행/종료
  * - macOS 메뉴바 트레이, 창 위치/크기 복원, 항상 위에 고정, 전역 단축키(⌘⇧O) 지원
  * - 클립보드 복사 내용을 즉시 속뜻 해독 / 지뢰 탐지로 넘기는 빠른 실행 지원
@@ -17,6 +17,16 @@ const {
   nativeImage,
   shell,
 } = require("electron");
+
+// 앱 아이콘: electron/assets/icon.png 가 있으면 Dock·창 아이콘으로 쓴다 (없으면 Electron 기본 아이콘)
+let cachedIcon;
+function appIcon() {
+  if (cachedIcon !== undefined) return cachedIcon;
+  const file = require("path").join(__dirname, "assets", "icon.png");
+  const image = require("fs").existsSync(file) ? nativeImage.createFromPath(file) : null;
+  cachedIcon = image && !image.isEmpty() ? image : null;
+  return cachedIcon;
+}
 const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -160,13 +170,14 @@ function createWindow(url) {
   const isMac = process.platform === "darwin";
 
   const win = new BrowserWindow({
+    ...(appIcon() ? { icon: appIcon() } : {}),
     width: bounds.width,
     height: bounds.height,
     x: bounds.x,
     y: bounds.y,
     minWidth: 820,
     minHeight: 600,
-    title: "오피스랭 (OfficeLang)",
+    title: "카에루 (Kaeru)",
     backgroundColor: "#f5f7fb",
     titleBarStyle: isMac ? "hiddenInset" : "default",
     trafficLightPosition: isMac ? { x: 16, y: 18 } : undefined,
@@ -190,7 +201,7 @@ function createWindow(url) {
           height: 820,
           minWidth: 640,
           minHeight: 480,
-          title: "오피스랭",
+          title: "카에루",
           backgroundColor: "#faf8f5",
           webPreferences: {
             preload: path.join(__dirname, "preload.js"),
@@ -301,7 +312,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "오피스랭 열기 (⌘⇧O)", click: () => showWindow() },
+      { label: "카에루 열기 (⌘⇧O)", click: () => showWindow() },
       { label: "펫으로 접기", click: pet.enter },
       { type: "separator" },
       { label: "🔍 클립보드 메시지 속뜻 해독", click: () => runClipboardAction("decode") },
@@ -338,7 +349,7 @@ function createTray() {
   if (process.platform === "darwin") icon.setTemplateImage(true);
 
   tray = new Tray(icon);
-  tray.setToolTip("오피스랭 (OfficeLang) — 인턴·신입 답장 코치");
+  tray.setToolTip("카에루 (Kaeru) — 인턴·신입 답장 코치");
   refreshTrayMenu();
   tray.on("click", () => showWindow("/"));
 }
@@ -349,9 +360,9 @@ function createAppMenu() {
     ...(isMac
       ? [
           {
-            label: "오피스랭",
+            label: "카에루",
             submenu: [
-              { role: "about", label: "오피스랭 정보" },
+              { role: "about", label: "카에루 정보" },
               { type: "separator" },
               { role: "hide", label: "가리기" },
               { role: "hideOthers", label: "기타 가리기" },
@@ -473,6 +484,7 @@ if (!gotLock) {
   app.on("second-instance", () => showWindow("/"));
 
   app.whenReady().then(async () => {
+    if (process.platform === "darwin" && appIcon()) app.dock.setIcon(appIcon());
     try {
       const url = await startBackend();
       createAppMenu();
@@ -480,7 +492,7 @@ if (!gotLock) {
       createWindow(url);
       globalShortcut.register("CommandOrControl+Shift+O", () => showWindow("/", { focus: true }));
     } catch (error) {
-      dialog.showErrorBox("오피스랭을 시작하지 못했습니다", error.message);
+      dialog.showErrorBox("카에루를 시작하지 못했습니다", error.message);
       quitting = true;
       app.quit();
     }

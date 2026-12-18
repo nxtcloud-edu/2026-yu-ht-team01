@@ -1,4 +1,4 @@
-/* 오피스랭 통합 REST API 클라이언트 */
+/* 카에루 통합 REST API 클라이언트 */
 
 const OfficeAPI = (() => {
   async function request(url, options = {}) {
@@ -28,8 +28,6 @@ const OfficeAPI = (() => {
     // 핵심 분석
     health: () => request("/api/health"),
     presets: () => request("/api/presets"),
-    customize: (message, current) =>
-      request("/api/customize", { method: "POST", body: JSON.stringify({ message, current }) }),
     calendarEvents: (q = "") => request(`/api/calendar/events${q}`),
     calendarAdd: (ev) => request("/api/calendar/events", { method: "POST", body: JSON.stringify(ev) }),
     calendarUpdate: (ev) => request("/api/calendar/events/update", { method: "POST", body: JSON.stringify(ev) }),

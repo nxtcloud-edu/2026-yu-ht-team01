@@ -5,7 +5,7 @@
   if (desktop?.compact && !solo) {
     const compact = byId("compactBtn");
     compact.classList.remove("hidden");
-    compact.title = "펫으로 접기 (Esc) · 클릭하면 복귀, 드래그로 이동, 우클릭으로 설정";
+    compact.title = "펫으로 접기 (Esc) · Esc를 한 번 더 누르거나 펫을 클릭하면 복귀, 드래그로 이동, 우클릭으로 설정";
     compact.setAttribute("aria-keyshortcuts", "Escape");
     compact.addEventListener("click", () => desktop.compact());
     document.addEventListener("keydown", (e) => {
@@ -15,8 +15,7 @@
       // 열려 있는 패널부터 닫고, 기본 화면에서는 펫으로 접는다.
       const close = document.querySelector(".modal-backdrop.open .modal-head button[id^='close']") ||
         document.querySelector("#mistakeDrawer.open #closeDrawerBtn") ||
-        document.querySelector("#pet:not(.away) #petPanel:not(.hidden) #petCloseBtn") ||
-        document.querySelector("#customizePanel:not(.hidden) #customizeCloseBtn");
+        document.querySelector("#pet:not(.away) #petPanel:not(.hidden) #petCloseBtn");
       e.preventDefault();
       (close || compact).click();
     });

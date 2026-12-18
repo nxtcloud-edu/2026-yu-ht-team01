@@ -1,4 +1,4 @@
-"""오피스랭(OfficeLang) 웹 서버 및 통합 REST JSON API.
+"""카에루(Kaeru) 웹 서버 및 통합 REST JSON API.
 
 실행:
     python3 server.py                 # http://127.0.0.1:8787
@@ -624,17 +624,6 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     self._send_json(result)
                     return
 
-                if path == "/api/customize":
-                    body = self._read_json_body()
-                    if body is None:
-                        return
-                    from core.customizer import customize
-
-                    self._send_json(
-                        customize(str(body.get("message", "")), body.get("current"), runtime.analyzer.provider)
-                    )
-                    return
-
                 if path == "/api/scan":
                     body = self._read_json_body()
                     if body is None:
@@ -849,7 +838,7 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="오피스랭(OfficeLang) 웹 서버 실행")
+    parser = argparse.ArgumentParser(description="카에루(Kaeru) 웹 서버 실행")
     parser.add_argument("--host", default="127.0.0.1", help="바인딩 주소 (기본: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8787, help="포트 번호 (기본: 8787)")
     parser.add_argument("--no-browser", action="store_true", help="브라우저 자동 실행 끄기")
@@ -864,7 +853,7 @@ def main() -> None:
     runtime.briefing.start()
     runtime.reconnect_engine()
     print(f"READY {url}", flush=True)
-    print("오피스랭(OfficeLang) 서버가 시작되었습니다.", flush=True)
+    print("카에루(Kaeru) 서버가 시작되었습니다.", flush=True)
     print(f"  - 실제 앱 체험:   {url}", flush=True)
     print(f"  - 소개 페이지:    {landing_url}", flush=True)
     print("  - 종료하려면 Ctrl+C를 누르세요.", flush=True)

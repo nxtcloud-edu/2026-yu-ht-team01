@@ -1,4 +1,4 @@
-/* 오피스랭 업무 보조 화면: 오늘 · 회의 · 캘린더 · 메일 쓰기 */
+/* 카에루 업무 보조 화면: 오늘 · 회의 · 캘린더 · 메일 쓰기 */
 
 .today-grid, .meeting-grid, .cal-grid, .compose-grid {
   display: grid;
@@ -229,7 +229,7 @@
 .page { padding-top: 16px; }
 
 /* 따로 연 창: 비서 입력창·돌아가기 없이 해당 화면만 */
-.solo .ask-bar, .solo #viewBackBtn, .solo #viewPopoutBtn, .solo .site-foot, .solo .customize-fab { display: none; }
+.solo .ask-bar, .solo #viewBackBtn, .solo #viewPopoutBtn, .solo .site-foot { display: none; }
 .solo .view-bar { display: none; }
 .today-grid > *, .meeting-grid > *, .cal-grid > *, .compose-grid > *, .cal-side > *, .today-side > * { min-width: 0; }
 .wd-input, .cal-form-row .wd-input { min-width: 0; }
@@ -271,9 +271,6 @@
 .pet-form { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--border); }
 .pet-form input { flex: 1; min-width: 0; padding: 9px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--bg-elevated); font-size: 14px; }
 
-/* 펫과 겹치지 않게 '꾸미기' 버튼은 왼쪽 아래로 */
-.customize-fab { right: auto; left: 18px; bottom: 18px; padding: 9px 14px; font-size: 13px; }
-.customize-panel { right: auto; left: 18px; }
 .solo .pet { display: none; }
 
 /* 회의 녹음: 녹음 컨트롤 옆에 받아쓰기가 실시간으로 적힌다 */

@@ -1,4 +1,4 @@
-/* 오피스랭(OfficeLang) 메인 앱 컨트롤러 */
+/* 카에루(Kaeru) 메인 앱 컨트롤러 */
 
 (() => {
   const HISTORY_KEY = "officelang_mistake_history_v1";

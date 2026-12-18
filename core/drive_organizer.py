@@ -19,7 +19,7 @@ from .ai_provider import ProviderUnavailableError
 from .google_service import DRIVE_BASE, GoogleError
 
 FOLDER = "application/vnd.google-apps.folder"
-WRAPPER = "오피스랭 정리"
+WRAPPER = "카에루 정리"
 MAX_FILES = 100
 
 SYSTEM_PROMPT = """당신은 구글 드라이브 정리 도우미입니다. 번호가 붙은 파일 목록을 보고 폴더로 묶는 계획을 JSON 객체 하나만 출력하세요.

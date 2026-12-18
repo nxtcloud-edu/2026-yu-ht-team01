@@ -1,4 +1,4 @@
-/* 오피스랭 업무 보조: 오늘(브리핑) · 회의 녹음/요약 · 캘린더 · 새 메일 쓰기 코치 */
+/* 카에루 업무 보조: 오늘(브리핑) · 회의 녹음/요약 · 캘린더 · 새 메일 쓰기 코치 */
 (() => {
   const $ = (id) => document.getElementById(id);
   const toast = (m) => window.OfficeCoachBridge && window.OfficeCoachBridge.showToast(m);
@@ -94,9 +94,9 @@
       $("todayNavDot").classList.remove("hidden");
       document.dispatchEvent(new CustomEvent("officelang:pet", { detail: { state: "alert", text: `새 브리핑이 왔어요. ${text}`, badge: "1" } }));
       if (window.officeDesktop && window.officeDesktop.notify) {
-        window.officeDesktop.notify("오피스랭 아침 브리핑", text);
+        window.officeDesktop.notify("카에루 아침 브리핑", text);
       } else if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("오피스랭 아침 브리핑", { body: text }); } catch (_) {}
+        try { new Notification("카에루 아침 브리핑", { body: text }); } catch (_) {}
       }
     }
 
@@ -223,7 +223,7 @@
         $("loginItemToggle").addEventListener("change", async (e) => {
           const on = await desktop.setOpenAtLogin(e.target.checked).catch(() => false);
           e.target.checked = on;
-          toast(on ? "컴퓨터를 켜면 오피스랭이 메뉴바에서 조용히 시작돼요." : "자동 실행을 껐어요.");
+          toast(on ? "컴퓨터를 켜면 카에루가 메뉴바에서 조용히 시작돼요." : "자동 실행을 껐어요.");
         });
       }
       load();
@@ -295,7 +295,7 @@
       }
       if (!updated) { save.focus(); return; }
       dialog.close();
-      toast(updated.googleId ? "오피스랭과 Google 캘린더에 수정 내용을 저장했어요." : "일정을 수정했어요.");
+      toast(updated.googleId ? "카에루와 Google 캘린더에 수정 내용을 저장했어요." : "일정을 수정했어요.");
       onSave(updated);
     });
 
@@ -357,13 +357,13 @@
     del.type = "button";
     del.addEventListener("click", async () => {
       const target = ev.recurring ? `“${ev.title}”의 ${ev.date} 회차만` : `“${ev.title}” 일정을`;
-      const question = ev.googleId ? `${target} 오피스랭과 Google 캘린더에서 삭제할까요?` : `${target} 삭제할까요?`;
+      const question = ev.googleId ? `${target} 카에루와 Google 캘린더에서 삭제할까요?` : `${target} 삭제할까요?`;
       if (!window.confirm(question)) return;
       del.disabled = edit.disabled = done.disabled = true;
       try {
         await OfficeAPI.calendarDelete(ev.id, googleEventContext(ev));
         row.remove();
-        toast(ev.googleId ? "오피스랭과 Google 캘린더에서 삭제했어요." : "일정을 삭제했어요.");
+        toast(ev.googleId ? "카에루와 Google 캘린더에서 삭제했어요." : "일정을 삭제했어요.");
         onChange?.();
       } catch (e) { toast(e.message); }
       finally { del.disabled = edit.disabled = done.disabled = false; }
@@ -1145,7 +1145,7 @@
   if (soloView && VIEW_TITLES[soloView]) {
     if (params.get("solo") === "1") {
       document.documentElement.classList.add("solo");
-      document.title = `${VIEW_TITLES[soloView]} · 오피스랭`;
+      document.title = `${VIEW_TITLES[soloView]} · 카에루`;
     }
     go(soloView);
   }

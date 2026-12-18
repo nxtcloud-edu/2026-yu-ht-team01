@@ -32,7 +32,6 @@
 
   /* ----- 기능 안내 카드: 누르면 그 화면으로 들어가고, 예시를 누르면 말로 시켜 본다 ----- */
   function openFeature(f) {
-    if (f.view === "customize") return $("customizeFab")?.click();
     if (f.view === "integrations") return $("openIntegrationsModalBtn")?.click();
     if (f.view === "notes") return $("openMistakeNoteBtn")?.click();
     go(f.view);
@@ -348,14 +347,17 @@
     try {
       const res = await OfficeAPI.assistant({
         message: text, history: conversation.slice(-8),
-        ui: window.OfficeCustomize ? window.OfficeCustomize.get() : {},
       });
       pending.textContent = "";
       if (res.reply) pending.appendChild(el("p", "", res.reply));
       (res.cards || []).forEach((c) => cards[c.type] && pending.appendChild(cards[c.type](c, say)));
-      if (res.ui && window.OfficeCustomize) window.OfficeCustomize.apply(res.ui);
       if (res.usedFallback && !opts.stay) pending.appendChild(el("span", "ai-badge", "기본 모드 · AI를 연결하면 더 자연스럽게 알아들어요"));
       conversation.push({ role: "assistant", text: res.reply });
+      // 낮·밤 테마: 위쪽 막대의 테마 버튼과 같은 방법으로 바꾼다(저장도 그 버튼이 맡음)
+      const theme = res.ui?.theme;
+      if ((theme === "dark" || theme === "light") && (document.documentElement.dataset.theme || "light") !== theme) {
+        $("themeToggleBtn")?.click();
+      }
       const completed = res.ui || (res.cards?.length && !res.cards.some(c => c.type === "reauth"));
       pet(completed ? "happy" : "idle");
     } catch (err) {
@@ -508,7 +510,7 @@
     });
     $("greetPet").addEventListener("click", () => {
       $("aiInput").focus();
-      pet("happy");
+      pet("greet");
     });
     initFeatures();
     loadGlance();

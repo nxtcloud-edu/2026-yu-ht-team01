@@ -6,7 +6,7 @@ from engines.base import AcpEngine
 
 SPEC = {
     "name": "engine",
-    "description": "OfficeLang의 Kiro 엔진 설정. 플랫폼이 실행할 때마다 다시 쓴다.",
+    "description": "카에루의 Kiro 엔진 설정. 플랫폼이 실행할 때마다 다시 쓴다.",
     "tools": ["read", "write", "shell", "web_fetch"],
     "allowedTools": ["read"],
     "resources": [],

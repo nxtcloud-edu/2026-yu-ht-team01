@@ -1,4 +1,4 @@
-/* 오피스랭 — 구독 엔진, 슬랙, Gmail, Google 드라이브 통합 UI 컨트롤러 */
+/* 카에루 — 구독 엔진, 슬랙, Gmail, Google 드라이브 통합 UI 컨트롤러 */
 
 (() => {
   const hubState = {

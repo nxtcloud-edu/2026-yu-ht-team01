@@ -1,4 +1,4 @@
-/* 오피스랭 보고서·설명서 공통 인쇄 스타일 (A4) · 앱의 '호수' 디자인과 같은 색·글꼴 */
+/* 카에루 보고서·설명서 공통 인쇄 스타일 (A4) · 앱의 '호수' 디자인과 같은 색·글꼴 */
 @font-face { font-family: Galmuri; src: url(../../static/lake/Galmuri11.woff2) format("woff2"); }
 @font-face { font-family: Galmuri; font-weight: 700; src: url(../../static/lake/Galmuri11-Bold.woff2) format("woff2"); }
 @page { size: A4; margin: 18mm 17mm 18mm 17mm; }

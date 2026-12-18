@@ -1,4 +1,4 @@
-"""오피스랭(OfficeLang) AI 프롬프트 정의."""
+"""카에루(Kaeru) AI 프롬프트 정의."""
 
 from __future__ import annotations
 

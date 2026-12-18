@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>오피스랭 — 신입을 위한 회사어 해독 &amp; 답장 코치</title>
+    <title>카에루 — 신입을 위한 회사어 해독 &amp; 답장 코치</title>
     <link rel="icon" type="image/webp" href="/static/pet/idle.webp" />
     <link rel="stylesheet" href="/static/css/tokens.css" />
     <link rel="stylesheet" href="/static/css/app.css" />
@@ -11,13 +11,14 @@
     <link rel="stylesheet" href="/static/css/friendly.css" />
     <link rel="stylesheet" href="/static/css/workday.css" />
     <link rel="stylesheet" href="/static/css/studio.css" />
+    <link rel="stylesheet" href="/static/css/lake-theme.css" />
   </head>
   <body>
     <header class="topbar">
       <div class="topbar-inner">
         <a href="/" class="brand" id="brandLink">
           <div class="brand-mark" aria-hidden="true"></div>
-          <span class="brand-title">오피스랭</span>
+          <span class="brand-title">카에루</span>
         </a>
 
         <form id="askBar" class="ask-bar" autocomplete="off">
@@ -37,7 +38,6 @@
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h13q1 0 1 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM8 3v18m4-12h4m-4 4h3"/></svg>실수 노트 <span id="historyCount" class="badge-count">0</span>
           </button>
           <button id="openIntegrationsModalBtn" type="button" class="ghost-btn" title="Slack·Gmail·드라이브 연동" aria-label="연동 설정"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2m-4 4-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>연동</button>
-          <button id="customizeFab" type="button" class="ghost-btn" title="화면 꾸미기" aria-label="화면 꾸미기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 12 22q3 0 2-3t3-3q5 0 5-5 0-8-10-9ZM7 10h.5M11 7h.5M16 9h.5"/></svg></button>
           <button id="themeToggleBtn" type="button" class="ghost-btn" aria-label="다크 모드 전환" title="낮과 밤 테마 전환">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10.1 10.1Z"/></svg>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -92,6 +92,21 @@
                 <span class="pet-speech" id="aiHeroTitle">무엇을 도와드릴까요?</span>
               </button>
             </div>
+          <details id="kiroMotions" hidden>
+            <summary>키로 동작</summary>
+            <div class="kiro-motion-options">
+              <button type="button" class="mini-btn" data-motion="Sit">앉기</button>
+              <button type="button" class="mini-btn" data-motion="Lie">눕기</button>
+              <button type="button" class="mini-btn" data-motion="Wave">인사</button>
+              <button type="button" class="mini-btn" data-motion="Grin">웃기</button>
+              <button type="button" class="mini-btn" data-motion="Swim">수영</button>
+              <button type="button" class="mini-btn" data-motion="Dance">춤추기</button>
+              <button type="button" class="mini-btn" data-motion="Cheer">환호</button>
+              <button type="button" class="mini-btn" data-motion="Bow">인사(절)</button>
+              <button type="button" class="mini-btn" data-motion="Dazed">어질어질</button>
+              <button type="button" class="mini-btn" data-motion="Fall">꽈당</button>
+            </div>
+          </details>
           <div class="ai-chat-bar">
             <button id="aiHomeBtn" type="button" class="mini-btn">← 홈으로</button>
             <span class="ai-chat-title">키로와 대화 중</span>
@@ -606,7 +621,7 @@
         <div id="linkList" class="links-list"></div>
       </div>
     </main>
-    <footer class="site-foot">오피스랭 · <a href="/landing">서비스 소개</a></footer>
+    <footer class="site-foot">카에루 · <a href="/landing">서비스 소개</a></footer>
 
     <dialog id="calEditDialog" class="cal-edit-dialog" aria-labelledby="calEditHeading">
       <form id="calEditForm" class="cal-form">
@@ -757,27 +772,6 @@
       </button>
     </div>
 
-    <aside id="customizePanel" class="customize-panel hidden" aria-label="대화로 화면 꾸미기">
-      <div class="customize-head">
-        <strong> 화면 꾸미기</strong>
-        <div>
-          <button id="customizeResetBtn" type="button" class="mini-btn">초기화</button>
-          <button id="customizeCloseBtn" type="button" class="mini-btn">닫기</button>
-        </div>
-      </div>
-      <div id="customizeLog" class="customize-log"></div>
-      <div id="customizeChips" class="customize-chips">
-        <button type="button" class="chip">다크 모드로</button>
-        <button type="button" class="chip">글씨 크게</button>
-        <button type="button" class="chip">보라색으로</button>
-        <button type="button" class="chip">위아래로 배치</button>
-        <button type="button" class="chip">슬랙 탭 숨겨줘</button>
-      </div>
-      <form id="customizeForm" class="customize-form">
-        <input id="customizeInput" type="text" placeholder="예: 글씨 좀 크게 하고 초록색으로 바꿔줘" autocomplete="off" />
-        <button type="submit" class="mini-btn solid">보내기</button>
-      </form>
-    </aside>
 
     <div id="petNotice" role="status" aria-live="polite" hidden>
       <span id="noticePet" class="pet-stage" aria-hidden="true"></span>
@@ -792,7 +786,6 @@
     <script src="/static/js/workday.js"></script>
     <script src="/static/js/links.js"></script>
     <script src="/static/js/assistant.js"></script>
-    <script src="/static/js/customize.js"></script>
     <script src="/static/js/pet.js"></script>
     <script src="/static/js/companion.js"></script>
     <script src="/static/lake/suncalc/suncalc.js"></script>

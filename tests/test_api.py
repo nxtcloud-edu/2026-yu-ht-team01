@@ -77,7 +77,7 @@ class TestOfficeLangAPI(unittest.TestCase):
     def test_pages_served(self) -> None:
         status, app_html = self._get("/")
         self.assertEqual(status, 200)
-        self.assertIn("오피스랭", app_html)
+        self.assertIn("카에루", app_html)
 
         status, landing_html = self._get("/landing")
         self.assertEqual(status, 200)

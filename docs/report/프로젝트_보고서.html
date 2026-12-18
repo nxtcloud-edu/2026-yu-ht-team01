@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<title>오피스랭 프로젝트 보고서</title>
+<title>카에루 프로젝트 보고서</title>
 <link rel="stylesheet" href="report.css" />
 </head>
 <body>
@@ -10,27 +10,27 @@
 <!-- 표지 -->
 <section class="cover">
   <div class="kicker">NXT CLOUD Kiro 해커톤 · 첫 직장 트랙</div>
-  <h1>오피스랭<br />프로젝트 보고서</h1>
+  <h1>카에루<br />프로젝트 보고서</h1>
   <p class="sub">신입사원의 메일·메시지·회의·일정을 말 한마디로 챙기는 AI 업무 비서</p>
-  <div class="art"><img src="img/home.png" alt="호수 위의 AI 비서 키로가 맞이하는 오피스랭 첫 화면" /></div>
+  <div class="art"><img src="img/home.png" alt="호수 위의 AI 비서 키로가 맞이하는 카에루 첫 화면" /></div>
   <div class="meta">
     <b>문서 기준일</b><span>2026년 12월 18일</span>
     <b>대상</b><span>심사위원 · 멘토 · 팀원</span>
     <b>범위</b><span>기능, 시스템 구조, 핵심 기술, 안전 설계, 구현 현황, 실측 결과, 한계와 다음 단계</span>
-    <b>함께 볼 문서</b><span>「오피스랭을 왜 만들었나」 기획 배경 설명서</span>
+    <b>함께 볼 문서</b><span>「카에루를 왜 만들었나」 기획 배경 설명서</span>
   </div>
 </section>
 
 <!-- 1. 개요 -->
 <section>
   <h2><span class="num">1</span>한눈에 보기</h2>
-  <p class="lead">오피스랭은 인턴·신입사원이 상사와 거래처의 애매한 메시지를 이해하고, 실수 없는 답장과 메일을 보내고, 회의와 일정을 놓치지 않도록 돕는 데스크톱·웹 앱입니다. 화면의 중심은 AI 비서 <strong>키로</strong>이고, 사용자는 기능을 찾아다니는 대신 말로 시킵니다. 첫 화면은 호수 위의 3D 키로가 실제 서울의 해 뜨고 지는 시각에 맞춰 낮·밤으로 바뀌는 공간으로 꾸몄습니다.</p>
+  <p class="lead">카에루는 인턴·신입사원이 상사와 거래처의 애매한 메시지를 이해하고, 실수 없는 답장과 메일을 보내고, 회의와 일정을 놓치지 않도록 돕는 데스크톱·웹 앱입니다. 화면의 중심은 AI 비서 <strong>키로</strong>이고, 사용자는 기능을 찾아다니는 대신 말로 시킵니다. 첫 화면은 호수 위의 3D 키로가 실제 서울의 해 뜨고 지는 시각에 맞춰 낮·밤으로 바뀌는 공간으로 꾸몄습니다.</p>
 
   <div class="stats">
-    <div class="stat"><b>13가지</b><span>AI 비서가 부르는 기능</span></div>
+    <div class="stat"><b>12가지</b><span>AI 비서가 부르는 기능</span></div>
     <div class="stat"><b>25종</b><span>한국 직장 '지뢰 표현' 규칙</span></div>
     <div class="stat"><b>60여 개</b><span>로컬 서버 API</span></div>
-    <div class="stat"><b>146개</b><span>자동 테스트 (전부 통과)</span></div>
+    <div class="stat"><b>139개</b><span>자동 테스트 (전부 통과)</span></div>
   </div>
 
   <figure class="fig-top">
@@ -66,7 +66,7 @@
     <tr><td>회사어 사전</td><td>"오늘 중으로", "방향성" 등 24개 표현의 속뜻과 대응법</td></tr>
     <tr><td>실수 노트</td><td>내가 자주 밟은 지뢰 표현을 모아 보여 줌</td></tr>
     <tr><td rowspan="2"><strong>설정</strong></td><td>계정 연결</td><td>Google·Slack 로그인, AI 엔진(Claude·Kiro·Codex 구독) 연결</td></tr>
-    <tr><td>화면 꾸미기</td><td>색·글씨 크기·배치·캐릭터 표시를 말로 바꿈 ("다크 모드로 바꿔줘")</td></tr>
+    <tr><td>낮·밤 테마</td><td>위쪽 막대 버튼이나 "다크 모드로 바꿔줘"로 낮·밤 테마 전환. 모든 화면이 같은 호수 배경과 픽셀 글꼴을 씀</td></tr>
   </table>
 
   <figure>
@@ -98,7 +98,7 @@
   <h3>새 메일 쓰기 코치: 기획서 예시 그대로 동작</h3>
   <p>기획서의 실수 예시 3건을 그대로 넣어 결과가 기획서와 같은지 자동 테스트로 고정했습니다.</p>
   <table>
-    <tr><th style="width:24%">상황</th><th style="width:38%">신입 초안 (Before)</th><th>오피스랭 교정 (After)</th></tr>
+    <tr><th style="width:24%">상황</th><th style="width:38%">신입 초안 (Before)</th><th>카에루 교정 (After)</th></tr>
     <tr><td>거래처에 시안 전달, 우리 팀장 공유</td><td>받는 사람: 최매니저, 김팀장<br/>제목: 시안 보냅니다<br/>본문: 넵 수정 시안 첨부합니다 수고하세요~</td><td>받는 사람 최매니저 / 참조 김팀장<br/>제목 [시안 전달] …<br/>"안녕하세요 최매니저님. 업무 공유차 김팀장님 참조드렸습니다. 수정 시안 첨부합니다." + 첨부 누락 경고</td></tr>
     <tr><td>외부 협력사 여러 곳에 일정 공지</td><td>받는 사람: 협력사 3곳 주소 나열</td><td>받는 사람 본인 / 숨은참조 협력사 3곳 (주소 노출 방지), 제목 [일정 안내]</td></tr>
     <tr><td>타팀에 협조 요청</td><td>받는 사람: 박대리, 정팀장 / 숨은참조: 김팀장<br/>본문: 죄송한데 이 데이터 오늘 빨리 주세요!</td><td>받는 사람 정팀장, 박대리(상급자 먼저) / 참조 김팀장, 제목 [협조 요청]<br/>"안녕하세요 정팀장님, 박대리님. … 공유 부탁드려도 괜찮을까요?"</td></tr>
@@ -107,7 +107,7 @@
 
 <section class="section">
   <h3 style="margin-top:0">링크 자료함: 붙여넣으면 읽고, 요약하고, 분류해 둡니다</h3>
-  <p>신입은 사수가 보내 준 가이드, 회의에서 언급된 기사, 참고하라는 툴 소개 링크를 메신저 여기저기에 흘려 두기 쉽습니다. 링크 자료함은 링크만 던지면 오피스랭이 페이지를 직접 읽어 <strong>2~3문장 요약, 핵심 3줄, 카테고리, 태그</strong>를 붙여 한곳에 모아 둡니다.</p>
+  <p>신입은 사수가 보내 준 가이드, 회의에서 언급된 기사, 참고하라는 툴 소개 링크를 메신저 여기저기에 흘려 두기 쉽습니다. 링크 자료함은 링크만 던지면 카에루가 페이지를 직접 읽어 <strong>2~3문장 요약, 핵심 3줄, 카테고리, 태그</strong>를 붙여 한곳에 모아 둡니다.</p>
   <div class="grid2">
     <figure>
       <img src="img/chat-link.png" alt="AI 비서에게 링크 정리를 시킨 화면" />
@@ -145,7 +145,7 @@
         <span class="b">AI 비서 (도구 선택·실행)</span><span class="b">분석기 (룰 + AI 하이브리드)</span><span class="b">지뢰 룰 엔진 25종</span>
         <span class="b">메일 쓰기 코치</span><span class="b">메일 분류 (광고·자동)</span><span class="b">답장 자료 검색</span>
         <span class="b">캘린더 (앱 + Google)</span><span class="b">아침 브리핑 스케줄러</span><span class="b">회의 요약</span>
-        <span class="b">녹음 변환 작업 관리</span><span class="b">드라이브 정리</span><span class="b">링크 자료함</span><span class="b">화면 꾸미기</span>
+        <span class="b">녹음 변환 작업 관리</span><span class="b">드라이브 정리</span><span class="b">링크 자료함</span>
       </div>
     </div>
     <div class="down">▼</div>
@@ -158,13 +158,13 @@
   <h3>폴더 구성</h3>
   <table>
     <tr><th style="width:22%">위치</th><th>역할</th><th class="num" style="width:13%">코드 줄 수</th></tr>
-    <tr><td><code>server.py</code></td><td>로컬 서버, API 라우팅, 보안 검사, 실행 진입점</td><td class="num">885</td></tr>
-    <tr><td><code>core/</code></td><td>분석기, 룰 엔진, AI 비서, 메일 코치·분류·자료 검색, 캘린더, 브리핑, 회의, 녹음 변환, 링크 자료함, Google·Slack 연동 등 21개 모듈</td><td class="num">6,606</td></tr>
+    <tr><td><code>server.py</code></td><td>로컬 서버, API 라우팅, 보안 검사, 실행 진입점</td><td class="num">874</td></tr>
+    <tr><td><code>core/</code></td><td>분석기, 룰 엔진, AI 비서, 메일 코치·분류·자료 검색, 캘린더, 브리핑, 회의, 녹음 변환, 링크 자료함, Google·Slack 연동 등 20개 모듈</td><td class="num">6,398</td></tr>
     <tr><td><code>engines/</code></td><td>구독 AI 엔진(Claude·Kiro·Codex)과 ACP 프로토콜로 통신</td><td class="num">570</td></tr>
     <tr><td><code>tools/stt_worker.py</code></td><td>녹음 파일을 글자로 바꾸는 별도 프로세스 (Whisper)</td><td class="num">66</td></tr>
     <tr><td><code>static/</code></td><td>앱 화면(HTML·CSS·JS), 소개 페이지, 캐릭터 애니메이션 71프레임, 호수 첫 화면(3D 키로·낮밤 배경)</td><td class="num">약 10,300</td></tr>
     <tr><td><code>electron/</code></td><td>데스크톱 앱: 창·트레이·단축키·알림·바탕화면 캐릭터</td><td class="num">782</td></tr>
-    <tr><td><code>tests/</code></td><td>자동 테스트 15개 파일, 146개 항목</td><td class="num">2,198</td></tr>
+    <tr><td><code>tests/</code></td><td>자동 테스트 14개 파일, 139개 항목</td><td class="num">2,135</td></tr>
   </table>
 </section>
 
@@ -176,7 +176,7 @@
   <p>"수고하세요", "넵", 일방적 지연 통보 같은 한국 직장 금기 표현은 정규식 기반 룰 엔진이 즉시 잡고, AI는 관계(팀장·동료·거래처)와 채널(메일·슬랙)에 따른 문맥과 어조를 판단합니다. AI가 연결되지 않았거나 응답하지 않아도 룰 엔진과 미리 검증한 답변으로 <strong>모든 기능이 멈추지 않고</strong> 동작합니다. 체험존 와이파이가 끊겨도 시연이 됩니다.</p>
 
   <h3>4.2 AI 비서: 말을 기능으로 바꾸기</h3>
-  <p>사용자의 말을 받으면 AI가 허용 목록에 있는 도구 15가지 중 하나와 인자를 JSON으로 고릅니다. 일정 추가, 일정 조회, 브리핑, 속뜻 해독, 답장 검수, 메일 답장 초안, 회의 요약, 드라이브 정리, 링크 저장, 링크 찾기, 사전, 화면 열기, 꾸미기, 도움말, 대화 중에서 고릅니다. 말 속에 링크가 있는데 AI가 잡담으로 판단하면 서버가 링크 저장으로 바로잡습니다. 서버는 AI가 고른 도구와 값을 다시 검증한 뒤에만 실행합니다. 목록에 없는 도구나 형식이 틀린 값은 버리고 키워드 규칙으로 대신 판단합니다.</p>
+  <p>사용자의 말을 받으면 AI가 허용 목록에 있는 도구 15가지 중 하나와 인자를 JSON으로 고릅니다. 일정 추가, 일정 조회, 브리핑, 속뜻 해독, 답장 검수, 메일 답장 초안, 회의 요약, 드라이브 정리, 링크 저장, 링크 찾기, 사전, 화면 열기, 낮·밤 테마, 도움말, 대화 중에서 고릅니다. 말 속에 링크가 있는데 AI가 잡담으로 판단하면 서버가 링크 저장으로 바로잡습니다. 서버는 AI가 고른 도구와 값을 다시 검증한 뒤에만 실행합니다. 목록에 없는 도구나 형식이 틀린 값은 버리고 키워드 규칙으로 대신 판단합니다.</p>
 
   <h3>4.3 근거 있는 답장 초안</h3>
   <p>메일 제목·본문에서 핵심어를 뽑아 내 드라이브와 이전 메일을 검색합니다. 관련 없는 자료를 끌어오지 않도록 <strong>파일 이름에 핵심어가 있거나 본문에 핵심어가 2개 이상 나올 때만</strong> 근거로 씁니다. 메일이 제안한 시간에 이미 일정이 있으면 일정 조율형 초안을 앞세웁니다. AI에게는 "자료에 없는 숫자·날짜·약속은 지어내지 말 것"을 지시하고, 찾은 자료는 출처와 함께 화면에 보여 줍니다.</p>
@@ -203,7 +203,7 @@
     <tr><td>다른 웹사이트가 로컬 API로 메일을 몰래 보내는 공격</td><td>허용된 호스트·출처만 받고, POST는 <code>application/json</code>만 허용(녹음 변환 경로만 <code>audio/wav</code> 추가 허용). 두 형식 모두 다른 사이트가 사전 확인 없이 보낼 수 없음</td></tr>
     <tr><td>화면에 악성 스크립트가 들어가는 문제(XSS)</td><td>사용자 입력과 외부 데이터는 <code>textContent</code>로만 넣고 HTML로 해석하지 않음</td></tr>
     <tr><td>계정 토큰 유출</td><td>Google 로그인은 데스크톱 루프백 + PKCE 방식. 토큰·설정은 이 컴퓨터의 <code>.homes/</code>에 권한 0600으로 저장하고 Git에 올리지 않음</td></tr>
-    <tr><td>AI가 엉뚱한 값을 만들어 내는 문제</td><td>AI 출력은 허용 목록·형식·범위를 서버가 검증. 화면 꾸미기는 정해진 설정값만, 메일 제목은 말머리·길이·금지 표현을 검사</td></tr>
+    <tr><td>AI가 엉뚱한 값을 만들어 내는 문제</td><td>AI 출력은 허용 목록·형식·범위를 서버가 검증. 메일 제목은 말머리·길이·금지 표현을 검사</td></tr>
     <tr><td>드라이브 파일 손상</td><td>계획을 먼저 보여 주고 확인 후에만 적용. 삭제 기능은 쓰지 않음. 내 드라이브 맨 위의 '내' 파일만 대상. 바꾼 내용은 기록해 되돌리기 가능</td></tr>
     <tr><td>Google 일정·메일 원본 훼손</td><td>Google 캘린더 일정은 읽기 전용. 광고 분류는 앱에서 숨기기만 하고 Gmail 원본은 건드리지 않음</td></tr>
     <tr><td>회의 음성 유출</td><td>음성 인식을 컴퓨터 안에서 실행하고, 녹음 원본은 변환이 끝나면 바로 삭제</td></tr>
@@ -231,7 +231,7 @@
   <h3>6.2 실측 결과</h3>
   <table>
     <tr><th style="width:40%">항목</th><th>결과</th></tr>
-    <tr><td>자동 테스트</td><td>146개 전부 통과 (단위·API·통합)</td></tr>
+    <tr><td>자동 테스트</td><td>139개 전부 통과 (단위·API·통합)</td></tr>
     <tr><td>전체 기능 점검 (12월 18일)</td><td>실제 계정 + Claude로 API 36개 항목 점검, 화면 11개 열기(스크립트 오류 0건). 키로에게 시킨 요청 14종 모두 알맞은 기능으로 연결</td></tr>
     <tr><td>Claude 엔진으로 속뜻 해독</td><td>약 12초. "급한 건 아니에요~"를 "오늘 퇴근 전까지가 실제 마감"으로 해석</td></tr>
     <tr><td>음성 인식 속도</td><td>11.6초 음성을 3.1초에 변환(Apple 칩 GPU). m4a 파일 업로드부터 화면 표시까지 약 5초</td></tr>

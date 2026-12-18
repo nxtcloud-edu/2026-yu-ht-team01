@@ -31,7 +31,7 @@ MAX_BYTES = 1_500_000
 MAX_LINKS_PER_ADD = 10
 MAX_STORED = 500
 TIMEOUT = 8
-USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) OfficeLang/1.0"
+USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Kaeru/1.0"
 
 DEFAULT_CATEGORIES = [
     "업무 참고", "개발·기술", "디자인", "기획·마케팅", "뉴스·업계 동향",

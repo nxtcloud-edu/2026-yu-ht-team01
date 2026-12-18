@@ -21,7 +21,7 @@ DEVICE_CODE_RE = re.compile(r"\b[A-Z0-9]{4}-[A-Z0-9]{4,5}\b")
 LOGIN_WAIT_SECONDS = 900
 
 OFFICELANG_PREAMBLE = (
-    "너는 오피스랭(OfficeLang)의 한국어 실무 커뮤니케이션 분석 엔진이다. "
+    "너는 카에루(Kaeru)의 한국어 실무 커뮤니케이션 분석 엔진이다. "
     "도구(파일 쓰기, 셸 실행, 웹 검색 등)를 호출하지 말고, 각 요청에서 지시한 JSON 객체 하나만 즉시 출력하라."
 )
 
