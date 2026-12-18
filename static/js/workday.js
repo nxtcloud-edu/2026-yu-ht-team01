@@ -462,6 +462,16 @@
         (date < ev.endDate || (date === ev.endDate && ev.end !== "00:00"))));
     }
 
+    // 할 일 마감도 달력에 보여 준다
+    let todoDue = [];
+    async function loadTodos() {
+      try {
+        todoDue = ((await OfficeAPI.todos()).open || []).filter((t) => t.dueDate);
+      } catch (_) { todoDue = []; }
+      if (isOpen()) { renderMonth(); renderDay(); }
+    }
+    document.addEventListener("officelang:todos-changed", loadTodos);
+
     function renderMonth() {
       $("calTitle").textContent = `${cursor.getFullYear()}년 ${cursor.getMonth() + 1}월`;
       const cells = $("calCells");
@@ -483,6 +493,12 @@
         dayEvents.slice(0, 3).forEach((e) => dots.appendChild(el("i", `dot kind-${e.kind}`)));
         if (dayEvents.length > 3) dots.appendChild(el("small", "", `+${dayEvents.length - 3}`));
         cell.appendChild(dots);
+        const dueCount = todoDue.filter((t) => t.dueDate === date).length;
+        if (dueCount) {
+          const tag = el("span", `cal-todo${date < todayStr ? " late" : ""}`, `할 일 ${dueCount}`);
+          tag.title = todoDue.filter((t) => t.dueDate === date).map((t) => t.text).join(", ");
+          cell.appendChild(tag);
+        }
         cell.addEventListener("click", () => {
           selected = date;
           $("calAddDate").value = date;
@@ -499,7 +515,14 @@
       const list = $("calDayEvents");
       list.textContent = "";
       const day = eventsOn(selected);
-      if (!day.length) list.appendChild(el("div", "wd-empty", "이 날은 일정이 없어요."));
+      const dueToday = todoDue.filter((t) => t.dueDate === selected);
+      if (dueToday.length && window.OfficeTodos) {
+        list.appendChild(el("h4", "cal-todo-head", `이 날 마감인 할 일 ${dueToday.length}건`));
+        const ul = el("ul", "todo-list");
+        dueToday.forEach((t) => ul.appendChild(window.OfficeTodos.row(t, { compact: true })));
+        list.appendChild(ul);
+      }
+      if (!day.length) list.appendChild(el("div", "wd-empty", dueToday.length ? "등록된 일정은 없어요." : "이 날은 일정이 없어요."));
       day.forEach((ev) => list.appendChild(eventRow(ev, (updated) => {
         if (updated && !eventsOn(selected).some((ev) => ev.id === updated.id && ev.date === updated.date)) {
           selected = updated.date;
@@ -512,6 +535,8 @@
 
     function init() {
       document.addEventListener("visibilitychange", refreshOnVisibility);
+      document.addEventListener("officelang:viewchange", (e) => { if (e.detail === "calendar") loadTodos(); });
+      loadTodos();
       $("calAddDate").value = selected;
       $("calPrev").addEventListener("click", () => { cursor.setMonth(cursor.getMonth() - 1); refresh(); });
       $("calNext").addEventListener("click", () => { cursor.setMonth(cursor.getMonth() + 1); refresh(); });
