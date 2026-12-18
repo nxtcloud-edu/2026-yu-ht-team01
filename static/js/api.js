@@ -51,6 +51,10 @@ const OfficeAPI = (() => {
       request("/api/drive/organize/apply", { method: "POST", body: JSON.stringify({ planId }) }),
     driveOrganizeUndo: () => request("/api/drive/organize/undo", { method: "POST", body: "{}" }),
     features: () => request("/api/features"),
+    chats: () => request("/api/chats"),
+    chat: (id) => request(`/api/chats/${encodeURIComponent(id)}`),
+    chatDelete: (id) => request(`/api/chats/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    chatsClear: () => request("/api/chats", { method: "DELETE" }),
     links: (category = "", q = "") =>
       request(`/api/links?category=${encodeURIComponent(category)}&q=${encodeURIComponent(q)}`),
     linksAdd: (payload) => request("/api/links", { method: "POST", body: JSON.stringify(payload) }),

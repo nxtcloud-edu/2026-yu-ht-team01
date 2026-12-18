@@ -84,7 +84,8 @@ python3 -m venv .venv-stt
 | | 링크 자료함 | 링크를 붙여넣으면 내용을 읽고 요약·카테고리·태그를 붙여 정리. 여러 개 한 번에, AI로 전체 다시 분류(되돌리기 가능). 내부망 주소는 읽지 않음 |
 | | 회사어 사전 | "오늘 중으로", "방향성" 등 24개 표현의 속뜻과 대응법 |
 | | 실수 노트 | 자주 밟은 지뢰 표현 모아 보기 |
-| **설정** | 낮·밤 테마 | 위쪽 막대 버튼이나 "다크 모드로 바꿔줘"로 낮(라이트)·밤(다크) 테마 전환 |
+| **설정** | 지난 대화 | 키로와 나눈 대화를 저장해 다시 열고 이어 가기 (`.homes/chats.json`) |
+| | 낮·밤 테마 | 위쪽 막대 버튼이나 "다크 모드로 바꿔줘"로 낮(라이트)·밤(다크) 테마 전환 |
 
 데스크톱 앱에서는 전역 단축키(`⌘⇧O` 호출, `⌘⇧D`/`⌘⇧M` 클립보드 해독·검수), 바탕화면 캐릭터, 항상 위 고정, 새 창으로 열기, 로그인 시 자동 실행을 쓸 수 있습니다.
 
@@ -119,7 +120,7 @@ officelang/
 ├── electron/              데스크톱 앱 (창·트레이·단축키·알림·바탕화면 캐릭터)
 ├── static/                앱 화면(index.html), 소개 페이지, CSS, JS, 캐릭터 애니메이션
 ├── docs/                  기획서, 설계서, 연동·디자인 가이드, 보고서 PDF
-└── tests/                 자동 테스트 (139개)
+└── tests/                 자동 테스트 (144개)
 ```
 
 ---
@@ -131,7 +132,7 @@ officelang/
 | 분류 | 경로 |
 |---|---|
 | 상태 | `GET /api/health`, `GET /api/features`, `GET /api/presets`, `GET /api/stt/status` |
-| AI 비서 | `POST /api/assistant` |
+| AI 비서 | `POST /api/assistant`, `GET·DELETE /api/chats`, `GET·DELETE /api/chats/{id}` |
 | 해독·검수 | `POST /api/decode`, `POST /api/check-draft`, `POST /api/scan`, `POST /api/convert-channel`, `GET /api/glossary` |
 | 메일 | `GET /api/mail/list`, `POST /api/mail/draft`, `POST /api/mail/rules`, `POST /api/mail/send`, `POST /api/mail/read`, `POST /api/mail-coach` |
 | 캘린더 | `GET·POST /api/calendar/events`, `POST /api/calendar/events/update`, `DELETE /api/calendar/events/{id}`, `POST /api/calendar/extract` |
@@ -149,4 +150,4 @@ officelang/
 python3 -m unittest discover -s tests
 ```
 
-단위·API·통합 테스트 139개입니다. 기획서의 메일 쓰기 예시 3건, AI 출력 검증, 광고 분류, 자료 검색 관련성, 캘린더 합치기, 브리핑 스케줄, 녹음 변환 작업 흐름을 포함합니다.
+단위·API·통합 테스트 144개입니다. 기획서의 메일 쓰기 예시 3건, AI 출력 검증, 광고 분류, 자료 검색 관련성, 캘린더 합치기, 브리핑 스케줄, 녹음 변환 작업 흐름을 포함합니다.

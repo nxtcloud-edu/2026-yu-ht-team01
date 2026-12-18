@@ -30,7 +30,7 @@
     <div class="stat"><b>12가지</b><span>AI 비서가 부르는 기능</span></div>
     <div class="stat"><b>25종</b><span>한국 직장 '지뢰 표현' 규칙</span></div>
     <div class="stat"><b>60여 개</b><span>로컬 서버 API</span></div>
-    <div class="stat"><b>139개</b><span>자동 테스트 (전부 통과)</span></div>
+    <div class="stat"><b>144개</b><span>자동 테스트 (전부 통과)</span></div>
   </div>
 
   <figure class="fig-top">
@@ -40,7 +40,7 @@
 
   <h3>핵심 특징</h3>
   <div class="grid2">
-    <div class="card accent"><h4>말로 시키는 비서</h4><p>"내일 오후 3시 회의 잡아줘", "받은 메일에 답장 초안 써줘"처럼 말하면 AI가 알맞은 기능을 골라 실행합니다.</p></div>
+    <div class="card accent"><h4>말로 시키는 비서</h4><p>"내일 오후 3시 회의 잡아줘", "받은 메일에 답장 초안 써줘"처럼 말하면 AI가 알맞은 기능을 골라 실행합니다. 지난 대화는 저장돼 언제든 다시 열어 이어 갈 수 있습니다.</p></div>
     <div class="card accent"><h4>근거 있는 답장</h4><p>메일에 답하기 전에 내 드라이브 문서, 같은 사람과의 이전 메일, 캘린더 일정 충돌을 찾아보고 출처와 함께 초안을 씁니다.</p></div>
     <div class="card accent"><h4>보내기 전 실수 차단</h4><p>"수고하세요", 일방적 일정 미루기, 수신·참조·숨은참조 배치 실수, 첨부 누락을 발송 전에 잡아 고칩니다.</p></div>
     <div class="card accent"><h4>실제 업무 도구와 연결</h4><p>Gmail·드라이브·캘린더·Slack에 로그인 한 번으로 연결하고, 회의 녹음은 컴퓨터 안에서 글자로, 링크는 요약과 카테고리로 정리합니다.</p></div>
@@ -65,13 +65,14 @@
     <tr><td>링크 자료함 <span class="tag ok">신규</span></td><td>링크를 붙여넣거나 키로에게 보내면 페이지를 읽고 요약·핵심 3줄·카테고리·태그를 붙여 저장. 여러 개를 한 번에 넣고, 전체를 AI로 다시 분류(되돌리기 가능)</td></tr>
     <tr><td>회사어 사전</td><td>"오늘 중으로", "방향성" 등 24개 표현의 속뜻과 대응법</td></tr>
     <tr><td>실수 노트</td><td>내가 자주 밟은 지뢰 표현을 모아 보여 줌</td></tr>
-    <tr><td rowspan="2"><strong>설정</strong></td><td>계정 연결</td><td>Google·Slack 로그인, AI 엔진(Claude·Kiro·Codex 구독) 연결</td></tr>
+    <tr><td rowspan="3"><strong>설정</strong></td><td>계정 연결</td><td>Google·Slack 로그인, AI 엔진(Claude·Kiro·Codex 구독) 연결</td></tr>
+    <tr><td>지난 대화</td><td>키로와 나눈 대화를 이 컴퓨터에 저장. 목록에서 검색·다시 열기(결과 카드까지 복원)·삭제</td></tr>
     <tr><td>낮·밤 테마</td><td>위쪽 막대 버튼이나 "다크 모드로 바꿔줘"로 낮·밤 테마 전환. 모든 화면이 같은 호수 배경과 픽셀 글꼴을 씀</td></tr>
   </table>
 
   <figure>
     <img src="img/coach.png" alt="답장 코치 지뢰 검수 결과" />
-    <figcaption>그림 2. 답장 코치. "넵 팀장님 확인했습니다! 제가 오늘 좀 바빠서 내일 드릴게요~ … 수고하세요!"의 위험 표현을 찾아 안전 점수를 교정 후 99점으로 올립니다. Claude 연결 상태에서 18점 → 99점, AI 없이 룰만 쓰면 8점 → 99점. (체험 데이터)</figcaption>
+    <figcaption>그림 2. 답장 코치. "넵 팀장님 확인했습니다! 제가 오늘 좀 바빠서 내일 드릴게요~ … 수고하세요!"의 위험 표현을 찾아 안전 점수 8점을 교정 후 99점으로 올립니다. 업무 화면도 첫 화면과 같은 호수 배경·유리 카드·픽셀 글꼴을 씁니다. (체험 데이터)</figcaption>
   </figure>
 </section>
 
@@ -164,7 +165,7 @@
     <tr><td><code>tools/stt_worker.py</code></td><td>녹음 파일을 글자로 바꾸는 별도 프로세스 (Whisper)</td><td class="num">66</td></tr>
     <tr><td><code>static/</code></td><td>앱 화면(HTML·CSS·JS), 소개 페이지, 캐릭터 애니메이션 71프레임, 호수 첫 화면(3D 키로·낮밤 배경)</td><td class="num">약 10,300</td></tr>
     <tr><td><code>electron/</code></td><td>데스크톱 앱: 창·트레이·단축키·알림·바탕화면 캐릭터</td><td class="num">782</td></tr>
-    <tr><td><code>tests/</code></td><td>자동 테스트 14개 파일, 139개 항목</td><td class="num">2,135</td></tr>
+    <tr><td><code>tests/</code></td><td>자동 테스트 15개 파일, 144개 항목</td><td class="num">2,135</td></tr>
   </table>
 </section>
 
@@ -231,7 +232,7 @@
   <h3>6.2 실측 결과</h3>
   <table>
     <tr><th style="width:40%">항목</th><th>결과</th></tr>
-    <tr><td>자동 테스트</td><td>139개 전부 통과 (단위·API·통합)</td></tr>
+    <tr><td>자동 테스트</td><td>144개 전부 통과 (단위·API·통합)</td></tr>
     <tr><td>전체 기능 점검 (12월 18일)</td><td>실제 계정 + Claude로 API 36개 항목 점검, 화면 11개 열기(스크립트 오류 0건). 키로에게 시킨 요청 14종 모두 알맞은 기능으로 연결</td></tr>
     <tr><td>Claude 엔진으로 속뜻 해독</td><td>약 12초. "급한 건 아니에요~"를 "오늘 퇴근 전까지가 실제 마감"으로 해석</td></tr>
     <tr><td>음성 인식 속도</td><td>11.6초 음성을 3.1초에 변환(Apple 칩 GPU). m4a 파일 업로드부터 화면 표시까지 약 5초</td></tr>

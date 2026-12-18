@@ -118,6 +118,9 @@
             <button type="button" id="showSuggestions" aria-expanded="false" aria-controls="aiChips" aria-label="추천 요청 보기" title="추천 요청 보기">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 15c0-3-3-3-3-7a6.5 6.5 0 0 1 13 0c0 4-3 4-3 7z"/></svg>
             </button>
+            <button type="button" id="aiHistoryBtn" aria-haspopup="dialog" aria-controls="aiHistory" aria-label="지난 대화 보기" title="지난 대화">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></svg>
+            </button>
             <textarea id="aiInput" aria-label="키로에게 요청" rows="1" placeholder="키로에게 물어보거나 할 일을 입력하세요"></textarea>
             <button id="aiResumeChatBtn" type="button" class="mini-btn" hidden>대화 이어가기</button>
             <button type="submit" class="primary-btn ai-send" aria-label="보내기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
@@ -125,6 +128,17 @@
           <div id="aiChips" class="ai-chips quick"></div>
           </div>
 
+          <dialog id="aiHistory" class="toolbox history-box" aria-labelledby="historyTitle">
+            <div class="ai-section-head">
+              <h2 id="historyTitle">지난 대화</h2>
+              <div class="history-head-actions">
+                <button id="aiHistoryClear" type="button" class="mini-btn danger">모두 지우기</button>
+                <form method="dialog"><button aria-label="닫기" class="ghost-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button></form>
+              </div>
+            </div>
+            <input id="aiHistorySearch" type="search" placeholder="대화 제목·내용 검색" aria-label="지난 대화 검색" />
+            <ul id="aiHistoryList" class="history-list"></ul>
+          </dialog>
           <dialog id="aiFeatures" class="toolbox" aria-labelledby="featuresTitle">
             <div class="ai-section-head">
               <h2 id="featuresTitle">전체 기능</h2>

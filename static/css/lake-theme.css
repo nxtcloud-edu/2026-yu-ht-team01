@@ -6,6 +6,7 @@
    - 버튼: 아래로 3px 그림자가 있는 게임 버튼 느낌 */
 
 :root {
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23557083' d='M5 1h5v1h2v2h1v5h-1v2h-2v1H5v-1H3V9H2V4h1V2h2zm0 2v1H4v5h1v1h5V9h1V4h-1V3zM12 11h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
   --accent: #167859;
   --accent-hover: color-mix(in srgb, #167859 82%, black);
   --accent-soft: color-mix(in srgb, #167859 12%, var(--bg-elevated));
@@ -166,7 +167,6 @@ body:has(#viewAssistant.hidden), body:has(#viewAssistant.chatting) {
    테두리 1.5px + 안쪽 아래 그림자로 '파인 칸' 느낌, 누르면 초록 테두리와 연초록 빛. 검색창에는 도트 돋보기. */
 body:has(#viewAssistant.hidden), body:has(#viewAssistant.chatting) {
   --field-line: #cfe0e8;
-  --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23557083' d='M5 1h5v1h2v2h1v5h-1v2h-2v1H5v-1H3V9H2V4h1V2h2zm0 2v1H4v5h1v1h5V9h1V4h-1V3zM12 11h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
 
   & input[type=text], & input[type=search], & input[type=email], & input[type=date], & input[type=time],
   & input:not([type]), & textarea, & select, & .wd-input, & .input-box {
@@ -287,3 +287,31 @@ body .topbar #compactBtn kbd { font: 700 10.5px var(--pixel); border-color: #fff
 @media (prefers-reduced-transparency: reduce) {
   body:has(#viewAssistant.hidden) .panel, body:has(#viewAssistant.chatting) .panel { backdrop-filter: none; background: var(--bg-elevated) }
 }
+
+/* ---------- 지난 대화 ---------- */
+#aiHistoryBtn { display: grid; place-items: center; padding: 6px; background: none; border: 0; color: var(--text-secondary); cursor: pointer }
+#aiHistoryBtn .icon { width: 22px; height: 22px }
+#aiHistoryBtn:hover { color: var(--ink); background: var(--accent-soft); border-radius: 10px }
+.history-box { width: min(640px, 92vw) }
+.history-box .ai-section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.history-head-actions { display: flex; gap: 8px; align-items: center }
+.history-head-actions form { margin: 0 }
+#aiHistorySearch {
+  width: 100%; min-height: 44px; margin-bottom: 12px; padding: 10px 14px 10px 42px;
+  border: 1.5px solid #cfe0e8; border-radius: 14px; font: inherit; font-size: 14.5px;
+  background: #fff var(--search-icon, none) 15px center / 16px 16px no-repeat;
+}
+#aiHistorySearch:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) }
+.history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: min(60dvh, 520px); overflow: auto }
+.history-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid #d3e3ea; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #0b405a1f }
+.history-item.current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, white) }
+.history-open { all: unset; flex: 1; min-width: 0; display: grid; gap: 2px; cursor: pointer }
+.history-open strong { font: 700 15px var(--pixel); color: var(--lake-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.history-open:hover strong { color: var(--accent) }
+.history-open:focus-visible { outline: 3px solid #efb757; outline-offset: 4px; border-radius: 6px }
+.history-meta { font-size: 12px; color: var(--text-muted) }
+.history-preview { font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.history-empty { padding: 26px 8px; text-align: center; color: var(--text-muted) }
+[data-theme=dark] .history-item { background: #1d2c48; border-color: #34476b }
+[data-theme=dark] .history-item.current { background: #173a35; border-color: #3fa57c }
+[data-theme=dark] #aiHistorySearch { background-color: #16223a; border-color: #34476b; color: var(--text) }

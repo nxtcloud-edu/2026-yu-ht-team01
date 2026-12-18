@@ -6,6 +6,7 @@
   const go = (view) => document.querySelector(`.nav-pill[data-view="${view}"]`)?.click();
   const log = $("aiLog");
   let history = [];
+  let chatId = null; // 지금 대화의 저장 번호 (새 대화면 null)
   const SENDER = { boss: "팀장·임원", senior: "사수·선임", peer: "동료", client: "거래처" };
 
   function el(tag, cls, text) {
@@ -262,7 +263,7 @@
       box.append(row, result);
       return box;
     },
-    view(c) {
+    view(c, say, restoring = false) {
       const open = () => {
         if (c.window && window.OfficePopout && !["integrations", "notes"].includes(c.view)) return window.OfficePopout(c.view);
         if (c.view === "integrations") return $("openIntegrationsModalBtn")?.click();
@@ -280,7 +281,7 @@
         pop.addEventListener("click", () => window.OfficePopout(c.view));
         box.appendChild(pop);
       }
-      if (!c.window) setTimeout(open, 350);
+      if (!c.window && !restoring) setTimeout(open, 350); // 지난 대화를 불러올 때는 화면을 옮기지 않는다
       return box;
     },
   };
@@ -347,7 +348,10 @@
     try {
       const res = await OfficeAPI.assistant({
         message: text, history: conversation.slice(-8),
+        // 큰 대화창의 대화만 '지난 대화'에 저장한다 (펫 대화창은 저장하지 않음)
+        chatId: opts.log ? undefined : chatId, save: !opts.log,
       });
+      if (!opts.log && res.chatId) chatId = res.chatId;
       pending.textContent = "";
       if (res.reply) pending.appendChild(el("p", "", res.reply));
       (res.cards || []).forEach((c) => cards[c.type] && pending.appendChild(cards[c.type](c, say)));
@@ -483,9 +487,98 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  /* ----- 지난 대화: 목록에서 골라 다시 열고 이어서 말하기 ----- */
+  function when(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const now = new Date();
+    const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    if (d.toDateString() === now.toDateString()) return `오늘 ${hm}`;
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return `어제 ${hm}`;
+    return `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+  }
+
+  async function openPastChat(id) {
+    try {
+      const { chat } = await OfficeAPI.chat(id);
+      $("aiHistory").close();
+      log.textContent = "";
+      history = [];
+      chatId = chat.id;
+      const say = (m) => send(m);
+      for (const m of chat.messages) {
+        if (m.role === "user") {
+          bubble("me", m.text);
+        } else {
+          const b = bubble("bot", m.text);
+          (m.cards || []).forEach((c) => {
+            try { if (cards[c.type]) b.appendChild(cards[c.type](c, say, true)); } catch (_) { /* 오래된 카드는 건너뛴다 */ }
+          });
+        }
+        history.push({ role: m.role, text: m.text });
+      }
+      openChat();
+      resumeChat.hidden = false;
+      log.scrollTop = log.scrollHeight;
+      $("aiInput").focus();
+    } catch (err) { toast(err.message); }
+  }
+
+  async function renderHistory() {
+    const list = $("aiHistoryList");
+    const q = $("aiHistorySearch").value.trim().toLowerCase();
+    list.textContent = "";
+    let chats = [];
+    try { chats = (await OfficeAPI.chats()).chats; } catch (err) { list.appendChild(el("li", "history-empty", err.message)); return; }
+    $("aiHistoryClear").disabled = !chats.length;
+    const shown = q ? chats.filter((c) => `${c.title} ${c.preview}`.toLowerCase().includes(q)) : chats;
+    if (!shown.length) {
+      list.appendChild(el("li", "history-empty", chats.length ? "찾는 대화가 없어요." : "아직 저장된 대화가 없어요. 키로에게 말을 걸면 여기에 쌓여요."));
+      return;
+    }
+    shown.forEach((c) => {
+      const li = el("li", `history-item${c.id === chatId ? " current" : ""}`);
+      const open = el("button", "history-open");
+      open.type = "button";
+      open.append(el("strong", "", c.title), el("span", "history-meta", `${when(c.updatedAt)} · 메시지 ${c.count}개${c.id === chatId ? " · 지금 대화" : ""}`));
+      if (c.preview) open.appendChild(el("span", "history-preview", c.preview));
+      open.addEventListener("click", () => openPastChat(c.id));
+      const del = el("button", "mini-btn danger", "삭제");
+      del.type = "button";
+      del.setAttribute("aria-label", `${c.title} 대화 삭제`);
+      del.addEventListener("click", async () => {
+        if (!confirm(`‘${c.title}’ 대화를 지울까요?`)) return;
+        try {
+          await OfficeAPI.chatDelete(c.id);
+          if (c.id === chatId) chatId = null;
+          renderHistory();
+        } catch (err) { toast(err.message); }
+      });
+      li.append(open, del);
+      list.appendChild(li);
+    });
+  }
+
+  function initHistory() {
+    const dialog = $("aiHistory");
+    $("aiHistoryBtn").addEventListener("click", () => {
+      $("aiHistorySearch").value = "";
+      renderHistory();
+      dialog.showModal();
+    });
+    let t;
+    $("aiHistorySearch").addEventListener("input", () => { clearTimeout(t); t = setTimeout(renderHistory, 200); });
+    $("aiHistoryClear").addEventListener("click", async () => {
+      if (!confirm("저장된 대화를 모두 지울까요? 되돌릴 수 없어요.")) return;
+      try { await OfficeAPI.chatsClear(); chatId = null; renderHistory(); } catch (err) { toast(err.message); }
+    });
+  }
+
   function newChat() {
     log.textContent = "";
     history = [];
+    chatId = null;
     resumeChat.hidden = true;
     go("assistant");
     $("aiInput").focus();
@@ -527,6 +620,7 @@
       $("aiInput").focus();
     });
     $("aiNewChatBtn").addEventListener("click", newChat);
+    initHistory();
     document.querySelectorAll(".glance-tile").forEach((t) => t.addEventListener("click", () => {
       const v = t.dataset.open;
       go(v);

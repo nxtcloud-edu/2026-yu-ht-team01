@@ -32,6 +32,7 @@ from core.briefing import BriefingService
 from core.calendar_service import CalendarStore, MergedCalendar, extract_events
 from core.drive_organizer import DriveOrganizer
 from core.link_library import LinkError, LinkLibrary
+from core.chat_history import ChatHistory
 from core.mailcoach import coach_mail, suggest_subject_ai
 from core.mailfilter import MailRules, annotate
 from core.mailresearch import gather as research_mail
@@ -70,6 +71,7 @@ class OfficeLangRuntime:
         self.briefing = BriefingService(self.homes, self._briefing_mails, self._briefing_slack, self.calendar)
         self.drive_org = DriveOrganizer(self.google, lambda: self.analyzer.provider, self.homes)
         self.links = LinkLibrary(self.homes, lambda: self.analyzer.provider)
+        self.chats = ChatHistory(self.homes)
         self.assistant = Assistant(
             lambda: self.analyzer.provider, self.analyzer, self.calendar, self.meetings, self.briefing, self._briefing_mails,
             self.drive_org, self.google_research, self.links,
@@ -272,6 +274,17 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
 
                 if path == "/api/features":
                     self._send_json({"features": FEATURES, "groups": FEATURES_GROUPS})
+                    return
+
+                if path == "/api/chats":
+                    self._send_json({"chats": runtime.chats.list()})
+                    return
+                if path.startswith("/api/chats/"):
+                    chat = runtime.chats.get(unquote(path.rsplit("/", 1)[-1]))
+                    if chat is None:
+                        self._send_json({"error": "대화를 찾을 수 없어요."}, HTTPStatus.NOT_FOUND)
+                    else:
+                        self._send_json({"chat": chat})
                     return
 
                 if path == "/api/links":
@@ -578,7 +591,13 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                         return
                     history = body.get("history") if isinstance(body.get("history"), list) else []
                     ui = body.get("ui") if isinstance(body.get("ui"), dict) else {}
-                    self._send_json(runtime.assistant.handle(str(body.get("message", "")), history, ui))
+                    message = str(body.get("message", ""))
+                    result = runtime.assistant.handle(message, history, ui)
+                    # 지난 대화 저장 (펫 대화창처럼 저장하지 않을 때는 save:false)
+                    if body.get("save", True) is not False and message.strip():
+                        result["chatId"] = runtime.chats.append(str(body.get("chatId") or "") or None, message,
+                                                                result.get("reply", ""), result.get("cards"))
+                    self._send_json(result)
                     return
 
                 if path == "/api/mail-coach":
@@ -808,6 +827,13 @@ def make_handler(runtime: OfficeLangRuntime, bound_host: str = "127.0.0.1"):
                     except PermissionError as err:
                         self._send_json({"error": str(err)}, HTTPStatus.FORBIDDEN)
                         return
+                    self._send_json({"ok": ok}, HTTPStatus.OK if ok else HTTPStatus.NOT_FOUND)
+                    return
+                if path == "/api/chats":
+                    self._send_json({"deleted": runtime.chats.clear()})
+                    return
+                if path.startswith("/api/chats/"):
+                    ok = runtime.chats.delete(unquote(path.rsplit("/", 1)[-1]))
                     self._send_json({"ok": ok}, HTTPStatus.OK if ok else HTTPStatus.NOT_FOUND)
                     return
                 if path.startswith("/api/links/"):

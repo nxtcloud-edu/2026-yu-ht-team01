@@ -6,16 +6,16 @@
     <title>카에루 (Kaeru) — 인턴·신입을 위한 AI 회사어 속뜻 해독 &amp; 지뢰 탐지 코치</title>
     <style>
       :root {
-        --bg: #faf8f5;
+        --bg: #f5fafb;
         --surface: #ffffff;
         --surface-soft: #f3efe9;
         --text: #1f2430;
         --text-sub: #4a5160;
         --text-muted: #7a8090;
         --border: #ebe5dc;
-        --accent: #4f5bd5;
-        --accent-deep: #3f4abb;
-        --accent-soft: #eef0ff;
+        --accent: #167859;
+        --accent-deep: #0f5c44;
+        --accent-soft: #e3f0eb;
         --danger: #e11d48;
         --danger-soft: #fff1f2;
         --danger-border: #fecdd3;
@@ -26,7 +26,7 @@
         --safe-border: #a7f3d0;
         --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
         --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.08);
-        --shadow-lg: 0 24px 60px rgba(37, 99, 235, 0.14);
+        --shadow-lg: 0 24px 60px rgba(22, 120, 89, 0.14);
       }
 
       *,
@@ -100,13 +100,12 @@
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        background: linear-gradient(135deg, var(--accent), #6366f1);
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font-size: 14px;
-        font-weight: 900;
+        background: var(--accent-soft) url(/static/pet/idle.webp) center 2px / 30px auto no-repeat;
       }
+      @font-face { font-family: Galmuri; font-weight: 700; src: url(/static/lake/Galmuri11-Bold.woff2) format("woff2"); font-display: swap; }
+      .logo > span:last-child, .hero h1, .section-title { font-family: Galmuri, "Pretendard Variable", sans-serif; letter-spacing: -.01em; }
+      .name-meaning { margin: 14px 0 0; padding: 12px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; font-size: 15px; color: var(--text-sub); line-height: 1.7; }
+      .name-meaning b { color: var(--accent-deep); }
 
       .nav-links {
         display: flex;
@@ -718,7 +717,7 @@
     <nav class="nav">
       <div class="nav-inner">
         <a href="#top" class="logo">
-          <span class="logo-mark">OL</span>
+          <span class="logo-mark" aria-hidden="true"></span>
           <span>카에루 Kaeru</span>
         </a>
         <div class="nav-links">
@@ -748,6 +747,10 @@
             팀장님의 <em>"오늘 중으로 한번 봐주세요~"</em>는 진짜 급한 걸까?<br />
             내가 쓴 <em>"넵 수고하세요!"</em>는 보내도 괜찮을까?<br />
             속뜻 해독, 답장 초안, 일정, 회의 정리까지 말 한마디로 맡기세요.
+          </p>
+          <p class="name-meaning">
+            <b>카에루(カエル)</b>는 일본어로 <b>'개구리'</b>이자 <b>'집에 돌아가다'</b>라는 뜻이에요.
+            고민은 개구리처럼 폴짝 넘기고, 일은 잘 끝내고, 제때 퇴근하자는 마음을 담았습니다.
           </p>
           <div class="hero-actions">
             <a data-app-link="/" href="/" class="btn-primary">AI 비서 바로 써 보기 →
