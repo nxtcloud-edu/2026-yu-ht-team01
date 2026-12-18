@@ -18,3 +18,6 @@ slack_client.json
 
 # 편집기 백업
 *.bak
+
+# 아이콘 원본(electron/assets/icon.png로 변환해 씀)
+/ChatGPT 이미지*.png

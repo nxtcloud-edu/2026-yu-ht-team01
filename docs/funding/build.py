@@ -55,6 +55,7 @@ images = {
     "links": webp(IMG / "links.png"),
     "chatlink": webp(IMG / "chat-link.png"),
     "kiro": raw(ROOT / "static/pet/idle.webp", "image/webp"),
+    "appicon": raw(ROOT / "static/app-icon.png", "image/png"),
 }
 # 체험 데모: 상사에게 보내는 메일 기준으로 적용되는 실제 룰만 넣는다
 def js_pattern(p):

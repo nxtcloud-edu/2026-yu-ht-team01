@@ -9,5 +9,18 @@
   },
   "devDependencies": {
     "electron": "^35.0.0"
+  },
+  "build": {
+    "appId": "kr.kaeru.desktop",
+    "productName": "카에루",
+    "mac": {
+      "icon": "assets/icon.icns"
+    },
+    "win": {
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "icon": "assets/icon.png"
+    }
   }
 }
